@@ -188,6 +188,7 @@ details summary{cursor:pointer;color:var(--link);font-size:13px;margin-top:6px}
 .lg-dates div{padding:1em 1em 0 0}
 .lg-dates dt{font-size:.8125em;color:var(--faint)}
 .lg-dates dd{margin:.35em 0 0;font-size:1.125em;font-weight:600}
+.lg-dates dd.lg-dn{margin:.3em 0 0;font-size:.8125em;font-weight:400;color:var(--faint)}
 .lg-form{display:flex;flex-direction:column;justify-content:center;padding:.25em 0 .25em var(--lg-gap);border-left:1px solid var(--line)}
 .lg-form>*{max-width:460px}
 .lg-form h1{font-size:1.75em;font-weight:700;letter-spacing:-.02em;margin:0 0 .3em}
@@ -211,6 +212,11 @@ details summary{cursor:pointer;color:var(--link);font-size:13px;margin-top:6px}
 aside .nv button.soon{color:var(--faint)}
 .chgtype{border:0;padding:0;margin:12px 0 4px;display:flex;gap:6px 20px;flex-wrap:wrap}
 .chgtype legend{font-size:13px;font-weight:600;margin:0 0 6px;padding:0;width:100%}
+.ctr{text-align:center}.nowrap{white-space:nowrap}
+.cons{font-size:12.5px;margin-top:2px;font-variant-numeric:tabular-nums}.cons span{margin-right:5px;cursor:help}
+.spkt td{vertical-align:top}.spkt input[type=checkbox]{width:18px;height:18px;margin:2px 0 0}
+tr.formrow>td{background:#f7f8fa;padding:0}@media(max-width:640px){.stack tr.formrow td{padding-inline-start:0!important}.stack tr.formrow td::before{display:none}.spkt td.ctr{text-align:start}}tr.formrow .panel{margin:0;border:0}
+details summary{cursor:pointer;color:var(--mut,#4b5563)}
 .chgtype label{display:inline-flex;align-items:center;gap:6px;font-size:14px;margin:0;font-weight:400;min-height:32px}
 </style>
 <div id="toast" class="toast" hidden></div>
@@ -222,14 +228,14 @@ aside .nv button.soon{color:var(--faint)}
  * 배포 주소를 아래 API_URL에 넣으세요. 주소는 「배포 관리 → 편집 → 새 버전」으로 다시 배포해도 그대로입니다.
  * 이 파일은 공개 저장소에 올라가므로 비밀번호·연락처 같은 비밀 정보를 넣지 않습니다.
  */
-const API_URL = 'https://script.google.com/macros/s/AKfycbxB9WH5QGzvGSUe7POqObbnFzFDlBFnND0F7YKFoG9M76Lo9EnLKpxwHQADI6YQIvwA0g/exec';
+const API_URL = '';
 const CONFIG = {
   logo: '', kv: '', // 공식 로고·키 비주얼 이미지 주소(정해지면 넣음)
   name: 'Global Engagement & Empowerment Forum on Sustainable Development',
   edition: 'The 9th GEEF',
   dates: '2027. 3. 11.(목)–12.(금)', venue: 'Yonsei University', venueKo: '연세대학교 신촌캠퍼스',
   org: '연세대학교 글로벌사회공헌원', contact: '문의 igee@yonsei.ac.kr · 02-2123-4423',
-  keyDates: [['오리엔테이션', '1. 14.(목)'], ['합동 리허설', '3. 10.(수)'], ['포럼', '3. 11.–12.'], ['활동 종료', '3. 31.(수)']],
+  keyDates: [['오리엔테이션', '1. 14.(목)'], ['합동 리허설', '3. 10.(수)', '시간 추후 안내'], ['포럼', '3. 11.–12.'], ['활동 종료', '3. 31.(수)']],
 };
 // 1월 초에 열 메뉴(서버 기능을 만든 뒤 true로 바꿈)
 const SOON = { help: '작업 도우미', rev: '산출물 검토', lib: '자료실' };
@@ -278,6 +284,7 @@ const store = {
 const st = {
   token: '', user: null, step: 1, sid: '', tab: 'sess', sel: null, home: null, act: null,
   loading: false, busy: {}, chgOpen: false, focus: null, msg: '',
+  spk: {}, spkForm: null, // 연사: 세션별 목록, 등록·수정·취소 양식(브라우저에 저장하지 않음)
 };
 const TODAY = () => pd(st.home?.today) || new Date(new Date().setHours(0, 0, 0, 0));
 const DATES = g => ({ due: pd(st.home?.dates?.[g]?.due), reply: pd(st.home?.dates?.[g]?.reply) });
@@ -307,7 +314,7 @@ async function api(action, data) {
 }
 function endSession(msg) {
   store.clearAll();
-  Object.assign(st, { token: '', user: null, step: 1, home: null, act: null, tab: 'sess', sel: null });
+  Object.assign(st, { token: '', user: null, step: 1, home: null, act: null, tab: 'sess', sel: null, spk: {}, spkForm: null });
   render();
   if (msg) toast(msg);
 }
@@ -374,7 +381,7 @@ function todoItems() {
 function grpRows() {
   return (st.home?.group || []).map(s => {
     const ws = STAGES().filter(g => s.st[g] === '회신 대기' || s.st[g] === NO_REPLY).map(g => ({ g, w: waitInfo(s, g) })).filter(x => x.w).sort((a, b) => b.w.lvl - a.w.lvl);
-    return { who: s.intern, id: s.id, title: s.title, n: nextDue(s), worst: ws[0] || null };
+    return { who: s.intern, id: s.id, title: s.title, n: nextDue(s), worst: ws[0] || null, spk: s.spk || null };
   });
 }
 
@@ -399,7 +406,7 @@ function login() {
    <div class="lg-top"><div class="lg-mark">${mark}</div><div class="lg-org">${esc(CONFIG.org)}</div></div>
    <div class="lg-main"><section class="lg-intro">${CONFIG.kv ? `<div class="lg-kv" ${kvStyle()} role="img" aria-label="GEEF 2027 키 비주얼"></div>` : ''}
     <div class="lg-eye">${esc(CONFIG.edition)}</div><h2>${esc(CONFIG.name)}</h2><p class="lg-when">${esc(CONFIG.dates)} · ${esc(CONFIG.venueKo)}</p>
-    <dl class="lg-dates">${CONFIG.keyDates.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>
+    <dl class="lg-dates">${CONFIG.keyDates.map(([k, v, n]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd>${n ? `<dd class="lg-dn">${esc(n)}</dd>` : ''}</div>`).join('')}</dl></section>
    <section class="lg-form">${form}<div class="lg-side">GEEF 2027 인턴 전용 포털입니다. 공용 PC 이용 시 반드시 로그아웃해 주세요. 로그아웃 시 브라우저에 임시 저장된 초안이 삭제됩니다.</div></section></div>
    <div class="lg-bot"><span>${esc(CONFIG.org)}</span><span>${esc(CONFIG.contact)}</span></div>
   </div></div>`;
@@ -431,8 +438,11 @@ V.session = () => {
   const stRows = GROUPS().map(gr => `<tr class="gh"><td colspan="4"><b>${esc(gr.n)}</b> <span class="faint">${doneN(s, gr)}/${gr.s.length} 완료</span></td></tr>` + gr.s.map(g => {
     const v = s.st[g], d = DATES(g), w = (v === '회신 대기' || v === NO_REPLY) ? waitInfo(s, g) : null, late = d.due && d.due < T && v !== '완료' && v !== '해당 없음';
     const busy = st.busy['stg:' + g];
-    const opts = STATUS().map(x => `<option ${x === v ? 'selected' : ''} ${x === NO_REPLY && !lead && v !== NO_REPLY ? 'disabled' : ''}>${esc(x)}</option>`).join('');
-    return `<tr id="stg-${STAGES().indexOf(g)}" class="${st.focus === g ? 'focus' : ''}"><td><b style="font-weight:600">${esc(SL(g))}</b><div class="small mut">${esc(DESC[g] || '')}</div></td>
+    const auto = g === SPK_STAGE && v !== '완료'; // 연사 정보는 폼 제출로만 완료
+    const opts = STATUS().map(x => `<option ${x === v ? 'selected' : ''} ${(x === NO_REPLY && !lead && v !== NO_REPLY) || (auto && x === '완료') ? 'disabled' : ''}>${esc(x)}${auto && x === '완료' ? '(자동)' : ''}</option>`).join('');
+    const extra = g === 'CN' && s.cnDoc ? `<div class="small" style="margin-top:4px"><a href="${esc(s.cnDoc)}" target="_blank" rel="noopener">행정팀 CN 초안 열기</a> <span class="faint">· 이 초안을 이어서 마무리합니다</span></div>`
+      : g === SPK_STAGE && s.spk && s.spk.n ? `<div class="small" style="margin-top:4px">연사 정보 폼 제출 <b class="${s.spk.done === s.spk.n ? 't-grn' : ''}">${s.spk.done}/${s.spk.n}</b> <span class="faint">· 모두 제출하면 자동 완료</span></div>` : '';
+    return `<tr id="stg-${STAGES().indexOf(g)}" class="${st.focus === g ? 'focus' : ''}"><td><b style="font-weight:600">${esc(SL(g))}</b><div class="small mut">${esc(DESC[g] || '')}</div>${extra}</td>
      <td><select class="st ${SCLS[v] || ''}" data-stage="${esc(g)}" aria-label="${esc(SL(g))} 상태" ${busy ? 'disabled' : ''}>${opts}</select>${busy ? ' <span class="small faint">저장 중…</span>' : ''}</td>
      <td class="small dt">${d.due ? `<span class="${late ? 't-red' : ''}">${fmt(d.due)}</span>` : '<span class="faint">미정</span>'}${d.reply ? `<div class="faint">회신 기한 ${fmt(d.reply)}</div>` : ''}</td>
      <td class="small">${w ? `<span class="mk ${TC[w.cls]}">${esc(w.txt)}</span>` : ''}</td></tr>`;
@@ -446,8 +456,69 @@ V.session = () => {
    <div class="sec"><div class="sech"><h2>진행 방식</h2><span class="r small faint">세션 가이드 작성과 PCO 공유에 활용됩니다</span></div>
     <form data-form="mode"><div class="f2" style="max-width:640px"><div><label for="pMode">진행 방식</label><select id="pMode"><option value="" ${!s.mode ? 'selected' : ''}>선택</option><option ${s.mode === '발표식' ? 'selected' : ''}>발표식</option><option ${s.mode === '토론식' ? 'selected' : ''}>토론식</option></select></div><div><label for="pComp">인원 구성</label><input id="pComp" type="text" maxlength="200" value="${esc(s.comp)}" placeholder="예: 좌장 1, 패널 3 (온라인 1)"></div></div>
     <div style="margin-top:10px"><button class="btn" ${st.busy.mode ? 'disabled' : ''}>${st.busy.mode ? '저장 중…' : '저장'}</button></div></form></div>
-   <div class="sec"><div class="sech"><h2>연사</h2></div><p class="mut">연사 등록과 사진 업로드 기능은 준비 중입니다. 그 전까지는 이메일로 받아 주세요.</p></div>`;
+   ${spkSec(s)}`;
 };
+
+// ───────── 연사 ─────────
+const SPK_STAGE = '연사 정보';
+const CONSENT = [['①', '사진·약력 공개', '사진·약력을 싣지 않고 성명·직함만 표기'], ['②', 'Report 게재', 'Report에 발언을 인용하지 않음'],
+  ['③', 'Proceedings 게재', 'Proceedings에서 제외'], ['④', '촬영·게시', '촬영 영상·사진을 공개하지 않음']];
+function spkSec(s) {
+  const d = st.spk[s.id], f = st.spkForm && st.spkForm.sid === s.id ? st.spkForm : null;
+  if (!d) return `<div class="sec"><div class="sech"><h2>연사</h2></div><p class="mut">${st.busy['spkLoad:' + s.id] ? '불러오는 중입니다…' : '연사 정보를 불러오지 못했습니다.'} </p></div>`;
+  const all = d.list || [], on = all.filter(x => x.st !== '취소'), off = all.filter(x => x.st === '취소');
+  const cons = x => x.form ? `<span class="small">제출 ${esc(fmt(pd(x.form.at)) || '')}</span><div class="cons">${CONSENT.map(([k, t, no], i) => { const c = x.form.c[i]; return `<span class="${c === 'N' ? 't-red' : c === 'Y' ? '' : 'faint'}" title="${esc(t)}: ${c === 'N' ? '동의하지 않음 · ' + no : c === 'Y' ? '동의함' : '응답 없음'}">${k}${c === 'N' ? '✕' : c === 'Y' ? '✓' : '–'}</span>`; }).join(' ')}</div>${x.form.title ? `<div class="small mut">${esc(x.form.title)}</div>` : ''}`
+    : '<span class="mk t-org">미제출</span>';
+  const row = x => {
+    const busyK = 'spk:' + x.spk;
+    return `<tr><td>${esc(x.role)}</td><td><b style="font-weight:600">${esc(x.en || x.ko)}</b>${x.en && x.ko ? ` <span class="mut">${esc(x.ko)}</span>` : ''}<div class="small mut">${esc(x.email)}${x.contact ? ' · 연락 담당 ' + esc(x.contact) : ''}</div>${x.others.length ? `<div class="small faint">다른 세션: ${x.others.map(esc).join(', ')}</div>` : ''}</td>
+     <td>${esc(x.mode)}</td><td>${cons(x)}</td>
+     <td class="ctr"><input type="checkbox" data-spkchk="guide" data-spk="${esc(x.spk)}" aria-label="${esc(x.en || x.ko)} 세션 가이드 발송" ${x.guide ? 'checked' : ''} ${st.busy[busyK] ? 'disabled' : ''}></td>
+     <td class="ctr"><input type="checkbox" data-spkchk="deck" data-spk="${esc(x.spk)}" aria-label="${esc(x.en || x.ko)} 발표자료 수령" ${x.deck ? 'checked' : ''} ${st.busy[busyK] ? 'disabled' : ''}></td>
+     <td class="nowrap"><button class="link" data-act="spkEdit" data-spk="${esc(x.spk)}">수정</button> · <button class="link" data-act="spkOff" data-spk="${esc(x.spk)}">취소</button></td></tr>
+     ${f && f.spk === x.spk ? `<tr class="formrow"><td colspan="7">${f.kind === 'off' ? spkOffForm(x) : spkFormHtml(d, f)}</td></tr>` : ''}`;
+  };
+  const no = on.some(x => x.form && x.form.c.includes('N'));
+  return `<div class="sec" id="spkSec"><div class="sech"><h2>연사</h2><span class="cnt">${on.length}명</span><span class="r">${f && f.kind === 'add' ? '' : '<button class="btn" data-act="spkAdd">연사 등록</button>'}</span></div>
+   ${f && f.kind === 'add' ? spkFormHtml(d, f) : ''}
+   ${on.length ? `<div class="scroll"><table class="spkt stack"><thead><tr><th style="width:70px">역할</th><th>연사</th><th style="width:76px">참여 방식</th><th style="width:170px">연사 정보 폼</th><th style="width:64px" class="ctr">세션 가이드 발송</th><th style="width:64px" class="ctr">발표자료 수령</th><th style="width:90px"></th></tr></thead><tbody>${on.map(row).join('')}</tbody></table></div>`
+    : '<p class="mut">등록된 연사가 없습니다. 기획 교수님께 연사 명단을 받으면 「연사 등록」으로 한 명씩 등록해 주세요.</p>'}
+   ${off.length ? `<details class="small" style="margin-top:10px"><summary>취소된 연사 ${off.length}명</summary><table><tbody>${off.map(x => `<tr><td>${esc(x.role)}</td><td>${esc(x.en || x.ko)}</td><td class="mut">${esc(fmt(pd(x.offAt)))} 취소 · ${esc(x.why)}</td></tr>`).join('')}</tbody></table></details>` : ''}
+   <p class="note">연사 정보 폼${d.formUrl ? `(<a href="${esc(d.formUrl)}" target="_blank" rel="noopener">${esc(d.formUrl)}</a>)` : '(주소는 행정팀이 안내)'}을 보낼 때 세션 코드 <b>${esc(s.id)}</b>를 함께 알려 주세요. 연사가 폼을 제출하면 이 표에 자동으로 표시되고, 등록한 연사가 모두 제출하면 「연사 정보 수합」이 완료됩니다. 같은 이메일은 같은 연사로 봅니다.</p>
+   ${no ? `<p class="note t-red">✕는 동의하지 않은 항목입니다. 해당 항목은 사용하지 않으며, 다시 요청하지 않습니다(① 사진·약력 대신 성명·직함만 / ② Report 인용 안 함 / ③ Proceedings 제외 / ④ 영상·사진 공개 안 함).</p>` : ''}</div>`;
+}
+function spkFormHtml(d, f) {
+  const v = f.d || {}, sel = (id, list, cur, label) => `<div><label for="${id}">${label}</label><select id="${id}"><option value="">선택</option>${list.map(x => `<option ${cur === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>`;
+  const inp = (id, label, cur, ph, type) => `<div><label for="${id}">${label}</label><input id="${id}" type="${type || 'text'}" value="${esc(cur || '')}" placeholder="${esc(ph || '')}" maxlength="${id === 'spContact' ? 200 : 120}"></div>`;
+  return `<form data-form="spk" class="panel"><div class="f2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))">
+    ${sel('spRole', d.roles, v.role, '역할')}${sel('spMode', d.modes, v.mode, '참여 방식')}
+    ${inp('spEn', '영문 성명', v.en, '예: Gildong Hong')}${inp('spKo', '국문 성명(해당 시)', v.ko, '예: 홍길동')}
+    ${inp('spEmail', '이메일', v.email, 'name@example.com', 'email')}${inp('spContact', '연락 담당자(선택)', v.contact, '예: 비서 김○○ · secretary@example.com')}</div>
+   <p class="note">성명은 연사 명단 기준으로 적고, 인쇄물 표기는 연사가 폼에 입력한 값을 따릅니다.${f.kind === 'edit' ? ' 다른 세션에도 등록된 연사라면 성명·이메일·연락 담당자가 함께 바뀝니다.' : ''}</p>
+   <div style="margin-top:10px;display:flex;gap:8px"><button class="btn pri" ${st.busy.spkSave ? 'disabled' : ''}>${st.busy.spkSave ? '저장 중…' : f.kind === 'edit' ? '수정 저장' : '등록'}</button><button type="button" class="btn" data-act="spkClose">닫기</button></div></form>`;
+}
+function spkOffForm(x) {
+  return `<form data-form="spkOff" class="panel"><label for="spWhy">${esc(x.en || x.ko)} 연사 참여 취소 사유</label><input id="spWhy" type="text" maxlength="300" value="${esc(st.spkForm.d?.why || '')}" placeholder="예: 일정 문제로 불참 회신(1. 20.)">
+   <p class="note">취소해도 기록은 남고 「취소된 연사」에 표시됩니다. 취소한 연사는 폼 제출 현황 계산에서 빠집니다.</p>
+   <div style="margin-top:10px;display:flex;gap:8px"><button class="btn red" ${st.busy.spkSave ? 'disabled' : ''}>${st.busy.spkSave ? '처리 중…' : '참여 취소'}</button><button type="button" class="btn" data-act="spkClose">닫기</button></div></form>`;
+}
+const keepSpk = () => {
+  if (!st.spkForm) return;
+  const d = st.spkForm.d || (st.spkForm.d = {});
+  [['spRole', 'role'], ['spMode', 'mode'], ['spEn', 'en'], ['spKo', 'ko'], ['spEmail', 'email'], ['spContact', 'contact'], ['spWhy', 'why']]
+    .forEach(([id, k]) => { const el = document.getElementById(id); if (el) d[k] = el.value; });
+};
+async function loadSpk(sid) {
+  const k = 'spkLoad:' + sid; if (st.busy[k]) return;
+  st.busy[k] = true;
+  try { const j = await api('speakers', { sid }); if (Array.isArray(j.list)) { st.spk[sid] = j; syncSpkCount(sid); } } catch (e) { if (st.user) toast(e.message); }
+  delete st.busy[k]; if (st.tab === 'session') render();
+}
+function syncSpkCount(sid) {
+  const s = findS(sid), d = st.spk[sid]; if (!s || !d) return;
+  const on = d.list.filter(x => x.st !== '취소');
+  s.spk = { n: on.length, done: on.filter(x => x.form).length };
+}
 
 // 일정 변경 신청 양식: 활동일 이동(취소+추가 두 줄) / 활동 취소 / 활동 추가
 const CHG_TYPES = [['move', '활동일 이동'], ['off', '활동 취소'], ['add', '활동 추가']];
@@ -488,14 +559,14 @@ V.act = () => {
 V.grp = () => {
   const T = TODAY(), u = st.user;
   const list = grpRows().sort((a, b) => (b.worst?.w.lvl || 0) - (a.worst?.w.lvl || 0));
-  const rows = list.map(r => `<tr><td><b>${esc(r.who)}</b></td><td>${esc(r.id)}<div class="small mut">${esc(r.title)}</div></td><td>${r.n ? `${fmt(r.n.dt)}${r.n.dt < T ? ' <span class="t-red small">초과</span>' : ''}<div class="small mut">${esc(r.n.what)}</div>` : '—'}</td>
+  const rows = list.map(r => `<tr><td><b>${esc(r.who)}</b></td><td>${esc(r.id)}<div class="small mut">${esc(r.title)}</div>${r.spk && r.spk.n ? `<div class="small faint">연사 정보 폼 ${r.spk.done}/${r.spk.n}</div>` : ''}</td><td>${r.n ? `${fmt(r.n.dt)}${r.n.dt < T ? ' <span class="t-red small">초과</span>' : ''}<div class="small mut">${esc(r.n.what)}</div>` : '—'}</td>
    <td class="small">${r.worst ? `<span class="mk ${TC[r.worst.w.cls]}">${esc(SL(r.worst.g))} · ${esc(r.worst.w.txt)}</span>${r.worst.w.lvl === 2 ? `<div style="margin-top:6px"><button class="btn red" data-act="noreply" data-sid="${esc(r.id)}" data-g="${esc(r.worst.g)}" ${st.busy['nr:' + r.id] ? 'disabled' : ''}>「회신 없음」 표시</button></div>` : ''}` : '<span class="faint">—</span>'}</td></tr>`).join('');
   return `<h1>그룹 진행 현황</h1><div class="meta">${esc(u.role === '총괄 팀장' ? '전체 세션' : u.group)} · 진행이 지연된 업무를 우선 표시합니다. 산출물 내용 검토는 그룹 팀장 업무에 포함되지 않습니다.</div>
   <div class="sec">${list.length ? `<div class="scroll"><table class="stack"><thead><tr><th>인턴</th><th>세션</th><th>다음 마감일</th><th>회신 현황</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="mut">아직 그룹원에게 배정된 세션이 없습니다.</p>'}
   <p class="note">「그룹 팀장 화면에 표시됨」 업무는 오소연 교수님께 전달한 뒤 「회신 없음」으로 표시해 주세요. 이 화면은 별도 알림을 보내지 않으므로 수시로 확인해 주세요. 연락처와 이메일은 표시하지 않습니다.</p></div>`;
 };
 
-V.soon = () => `<h1>${esc(SOON[st.tab])}</h1><p class="mut">준비 중인 메뉴입니다. 오리엔테이션 전에 열 예정입니다.</p>`;
+V.soon = () => `<h1>${esc(SOON[st.tab])}</h1><p class="mut">준비 중인 메뉴입니다.</p>`;
 
 function side() {
   const u = st.user, tabs = [['sess', '내 세션'], ['act', '활동 기록'], ...Object.entries(SOON)];
@@ -521,7 +592,7 @@ function render() {
 }
 
 let tt; function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => (t.hidden = true), 4200); }
-const goTab = (t, extra) => { Object.assign(st, { tab: t, chgOpen: false, focus: null }, extra || {}); render(); window.scrollTo(0, 0); if (t === 'act') refreshAct(); };
+const goTab = (t, extra) => { Object.assign(st, { tab: t, chgOpen: false, focus: null, spkForm: null }, extra || {}); render(); window.scrollTo(0, 0); if (t === 'act') refreshAct(); if (t === 'session' && st.sel) loadSpk(st.sel); };
 async function refreshAct() { try { st.act = await api('activity'); render(); } catch (e) { if (st.user) toast(e.message); } }
 const busy = async (k, fn) => { if (st.busy[k]) return; st.busy[k] = true; render(); try { await fn(); } catch (e) { toast(e.message); } finally { delete st.busy[k]; render(); } };
 const say = (m, c) => { st.msg = m ? `<div class="msg ${c || 'w'}">${esc(m)}</div>` : ''; };
@@ -567,6 +638,27 @@ document.addEventListener('submit', e => {
     busy('mode', async () => { await api('setMode', { sid: s.id, mode, comp }); s.mode = mode; s.comp = comp; toast('진행 방식이 저장되었습니다.'); });
     return;
   }
+  if (k === 'spk' || k === 'spkOff') {
+    keepSpk();
+    const f = st.spkForm, s = findS(st.sel); if (!f || !s) return;
+    const d = f.d || {};
+    if (k === 'spkOff') {
+      if (!(d.why || '').trim()) { toast('취소 사유를 입력해 주세요.'); return; }
+      const r = rid();
+      busy('spkSave', async () => { st.spk[s.id] = await api('cancelSpeaker', { sid: s.id, spk: f.spk, why: d.why, rid: r }); syncSpkCount(s.id); st.spkForm = null; toast('연사 참여가 취소되었습니다.'); });
+      return;
+    }
+    if (!d.role || !d.mode) { toast('역할과 참여 방식을 선택해 주세요.'); return; }
+    if (!(d.en || '').trim() && !(d.ko || '').trim()) { toast('연사 성명을 입력해 주세요(영문 또는 국문).'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((d.email || '').trim())) { toast('연사 이메일 주소를 확인해 주세요.'); return; }
+    const r = rid(), body = { sid: s.id, role: d.role, mode: d.mode, en: d.en, ko: d.ko, email: d.email, contact: d.contact, rid: r };
+    busy('spkSave', async () => {
+      const j = f.kind === 'edit' ? await api('editSpeaker', Object.assign(body, { spk: f.spk })) : await api('addSpeaker', body);
+      st.spk[s.id] = j; syncSpkCount(s.id); st.spkForm = null;
+      toast(j.note || (f.kind === 'edit' ? '연사 정보가 수정되었습니다.' : '연사가 등록되었습니다.'));
+    });
+    return;
+  }
   if (k === 'actEnd') {
     const work = val('aWork'), link = val('aLink');
     if (!work) { toast('오늘의 활동 내용을 입력해 주세요.'); return; }
@@ -598,6 +690,7 @@ document.addEventListener('submit', e => {
 });
 
 document.addEventListener('input', e => {
+  if (/^sp[A-Z]/.test(e.target.id)) keepSpk();
   if (e.target.id === 'aWork') store.set('draft_work', e.target.value);
   if (e.target.id === 'aLink') store.set('draft_link', e.target.value);
   if (e.target.id === 'lCode' && e.target.value.replace(/\D/g, '').length === 6) e.target.form?.requestSubmit?.();
@@ -605,12 +698,21 @@ document.addEventListener('input', e => {
 
 document.addEventListener('change', e => {
   if (e.target.name === 'chgType') { keepChg(); st.chgType = e.target.value; render(); return; }
+  if (e.target.dataset.spkchk) {
+    const s = findS(st.sel), spk = e.target.dataset.spk, field = e.target.dataset.spkchk, value = e.target.checked;
+    keepSpk();
+    busy('spk:' + spk, async () => {
+      try { st.spk[s.id] = await api('editSpeaker', { sid: s.id, spk, field, value, rid: rid() }); }
+      catch (err) { e.target.checked = !value; throw err; }
+    });
+    return;
+  }
   const sel = e.target.closest('select[data-stage]'); if (!sel) return;
   const s = findS(st.sel), g = sel.dataset.stage, v = sel.value, old = s.st[g];
   if (v === old) return;
   const r = rid();
   busy('stg:' + g, async () => {
-    try { const j = await api('setStage', { sid: s.id, stage: g, status: v, rid: r }); Object.assign(s, j.session); toast(`${SL(g)} 상태가 「${v}」(으)로 변경되었습니다.`); }
+    try { const j = await api('setStage', { sid: s.id, stage: g, status: v, rid: r }); Object.assign(s, j.session, { spk: j.session.spk || s.spk }); toast(`${SL(g)} 상태가 「${v}」(으)로 변경되었습니다.`); }
     catch (err) { s.st[g] = old; throw err; }
   });
 });
@@ -634,6 +736,13 @@ document.addEventListener('click', e => {
     return;
   }
   if (a === 'actStart') { const r = rid(); busy('actStart', async () => { const j = await api('actStart', { rid: r }); st.act = await api('activity'); toast(`활동 시작이 기록되었습니다(${j.at}).`); }); return; }
+  if (a === 'spkAdd') { st.spkForm = { sid: st.sel, kind: 'add', d: {} }; render(); document.getElementById('spRole')?.focus(); return; }
+  if (a === 'spkEdit' || a === 'spkOff') {
+    const x = (st.spk[st.sel]?.list || []).find(y => y.spk === b.dataset.spk); if (!x) return;
+    st.spkForm = { sid: st.sel, kind: a === 'spkEdit' ? 'edit' : 'off', spk: x.spk, d: a === 'spkEdit' ? { role: x.role, mode: x.mode, en: x.en, ko: x.ko, email: x.email, contact: x.contact } : {} };
+    render(); document.getElementById(a === 'spkEdit' ? 'spRole' : 'spWhy')?.focus(); return;
+  }
+  if (a === 'spkClose') { st.spkForm = null; render(); return; }
   if (a === 'chgOpen') { st.chgOpen = !st.chgOpen; st.chgDraft = null; st.chgType = 'move'; render(); return; }
   if (a === 'noreply') {
     const id = b.dataset.sid, g = b.dataset.g;
@@ -656,6 +765,7 @@ document.addEventListener('click', e => {
   }
   render();
 })();
+
 </script>
 </body>
 </html>
