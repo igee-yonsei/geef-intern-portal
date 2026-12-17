@@ -169,6 +169,43 @@ details summary{cursor:pointer;color:var(--link);font-size:13px;margin-top:6px}
 .login .brand{margin-bottom:20px}
 .actbtn{font-size:17px;padding:12px 26px;min-height:50px}
 [hidden]{display:none!important}
+/* 로그인 화면(B안: 비대칭 업무 플랫폼형, 2026. 12. 17.) */
+.lg{font-size:clamp(15px,.42vw + 9px,17px);min-height:100vh;min-height:100dvh;border-top:4px solid var(--yb);word-break:keep-all}
+.lg-in{min-height:calc(100vh - 4px);min-height:calc(100dvh - 4px);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;max-width:1600px;margin:0 auto;padding:0 clamp(24px,5vw,96px);column-gap:clamp(48px,7vw,140px)}
+.lg-top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2em 0}
+.lg-mark{display:flex;align-items:baseline;gap:.75em}
+.lg-mark b{font-size:1.125em;font-weight:800;color:var(--yb);letter-spacing:-.01em}
+.lg-mark span{font-size:.8125em;color:var(--mut);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.lg-mark img{height:1.6em}
+.lg-org{font-size:.875em;color:var(--mut)}
+.lg-eye{font-size:.75em;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.lg-intro{align-self:center;padding-bottom:2.5em}
+.lg-kv{height:clamp(80px,9vw,150px);background:var(--yb) center/cover no-repeat;margin-bottom:2em}
+.lg-intro h2{font-size:clamp(2.1em,2.5vw,3.2rem);line-height:1.18;font-weight:700;letter-spacing:-.025em;margin:.5em 0 .6em;max-width:14em}
+.lg-when{font-size:1.0625em;color:var(--mut);margin:0}
+.lg-dates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:3.5em 0 0;border-top:1px solid var(--ink)}
+.lg-dates div{padding:1em 1em 0 0}
+.lg-dates dt{font-size:.8125em;color:var(--faint)}
+.lg-dates dd{margin:.35em 0 0;font-size:1.125em;font-weight:600}
+.lg-form{align-self:center;padding:0 0 2.5em clamp(40px,5vw,96px);border-left:1px solid var(--line);max-width:540px}
+.lg-form h1{font-size:1.75em;font-weight:700;letter-spacing:-.02em;margin:0 0 .3em}
+.lg-lead{font-size:.9375em;color:var(--mut);line-height:1.6;margin:0 0 2em}
+.lg-form label{font-size:.875em;font-weight:600;margin:0 0 .5em;display:block;color:var(--ink)}
+.lg-form input{width:100%;height:3.25em;border:1px solid var(--line2);border-radius:4px;padding:0 .9em;font-size:1.0625em;background:#fff}
+.lg-form input:focus{outline:2px solid var(--yb);outline-offset:-1px;border-color:var(--yb)}
+.lg-form input.code{letter-spacing:.45em;font-size:1.375em;max-width:11em}
+.lg-btn{width:100%;height:3.25em;border:0;border-radius:4px;background:var(--yb);color:#fff;font-size:1em;font-weight:700;margin-top:1em}
+.lg-btn:disabled{opacity:.6}
+.lg-help{font-size:.8125em;color:var(--faint);margin:.75em 0 0;line-height:1.6}
+.lg-links{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:1em;font-size:.875em}
+.lg-side{font-size:.8125em;color:var(--mut);margin-top:2.5em;padding-top:1.1em;border-top:1px solid var(--line);line-height:1.8}
+.lg-form .msg{font-size:.875em}
+.lg-bot{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;font-size:.8125em;color:var(--faint);padding:1.5em 0 2em;border-top:1px solid var(--line)}
+@media(max-width:900px){.lg-in{grid-template-columns:minmax(0,1fr);padding:0 20px}.lg-top{padding:1.25em 0}.lg-org{display:none}
+ .lg-form{order:1;border-left:0;padding:.25em 0 2em;max-width:none}
+ .lg-intro{order:2;border-top:1px solid var(--line);padding:1.5em 0 1.75em}.lg-intro h2{font-size:1.6em;margin:.4em 0}.lg-dates{grid-template-columns:repeat(2,1fr);margin-top:1.25em}.lg-dates div{padding:.75em 0 .25em}
+ .lg-bot{order:3;flex-direction:column;gap:4px}}
+
 aside .nv button.soon{color:var(--faint)}
 </style>
 <div id="toast" class="toast" hidden></div>
@@ -180,8 +217,15 @@ aside .nv button.soon{color:var(--faint)}
  * 배포 주소를 아래 API_URL에 넣으세요. 주소는 「배포 관리 → 편집 → 새 버전」으로 다시 배포해도 그대로입니다.
  * 이 파일은 공개 저장소에 올라가므로 비밀번호·연락처 같은 비밀 정보를 넣지 않습니다.
  */
-const API_URL = 'https://script.google.com/macros/s/AKfycbxB9WH5QGzvGSUe7POqObbnFzFDlBFnND0F7YKFoG9M76Lo9EnLKpxwHQADI6YQIvwA0g/exec';
-const CONFIG = { logo: '', kv: '', name: 'Global Engagement & Empowerment Forum on Sustainable Development', dates: '2027. 3. 11.(목)–12.(금)', venue: 'Yonsei University' };
+const API_URL = '';
+const CONFIG = {
+  logo: '', kv: '', // 공식 로고·키 비주얼 이미지 주소(정해지면 넣음)
+  name: 'Global Engagement & Empowerment Forum on Sustainable Development',
+  edition: '9th Global Engagement & Empowerment Forum',
+  dates: '2027. 3. 11.(목)–12.(금)', venue: 'Yonsei University', venueKo: '연세대학교 신촌캠퍼스',
+  org: '연세대학교 글로벌사회공헌원', contact: '문의 행정팀 02-2123-4422',
+  keyDates: [['오리엔테이션', '1. 14.(목)'], ['합동 리허설', '3. 10.(수)'], ['포럼', '3. 11.–12.'], ['활동 종료', '3. 31.(수)']],
+};
 // 1월 초에 열 메뉴(서버 기능을 만든 뒤 true로 바꿈)
 const SOON = { help: '작업 도우미', rev: '산출물 검토', lib: '자료실' };
 
@@ -325,16 +369,25 @@ const brand = () => CONFIG.logo ? `<img src="${esc(CONFIG.logo)}" alt="GEEF 2027
 const roleText = u => `${u.role}${u.group ? ' · ' + u.group : ''}`;
 
 function login() {
-  return `<div class="lgwrap"><div class="kv" ${kvStyle()}><b>GEEF 2027</b><span>${esc(CONFIG.name)}</span><span>${esc(CONFIG.dates)} · ${esc(CONFIG.venue)}</span></div><div class="login"><div class="brand">${brand()}</div>
-  <h1 style="font-size:22px">로그인</h1><p class="mut small" style="margin-top:4px">학번을 넣으면 등록된 학교 메일로 확인 코드가 갑니다.</p>
-  ${st.step === 1 ? `<form data-form="send"><label for="lId">학번</label><input id="lId" type="text" inputmode="numeric" autocomplete="username" value="${esc(st.sid)}" placeholder="2023xxxxxx">
-   <p class="note">로그아웃하면 이 컴퓨터에 남은 작성 중인 초안도 지웁니다.</p>${st.msg}
-   <button class="btn pri" style="width:100%;margin-top:12px;min-height:42px" ${st.busy.send ? 'disabled' : ''}>${st.busy.send ? '보내는 중…' : '코드 받기'}</button></form>`
-    : `<form data-form="verify"><div class="msg b">학번이 등록되어 있으면 학교 메일로 6자리 코드를 보냈습니다. 10분 동안 쓸 수 있습니다. 메일이 오지 않으면 스팸함도 확인해 주세요.</div>
-   <label for="lCode">확인 코드</label><input id="lCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="letter-spacing:.4em;font-size:20px;max-width:12em" placeholder="000000">
-   ${st.msg}<button class="btn pri" style="width:100%;margin-top:12px;min-height:42px" ${st.busy.verify ? 'disabled' : ''}>${st.busy.verify ? '확인 중…' : '들어가기'}</button></form>
-   <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="link" data-act="back">학번 다시 넣기</button><button class="link" data-act="resend">코드 다시 받기</button></div>
-   <p class="note">60초 뒤 다시 받을 수 있음 · 5번 틀리면 15분 동안 로그인할 수 없음</p>`}</div></div>`;
+  const mark = CONFIG.logo ? `<img src="${esc(CONFIG.logo)}" alt="GEEF 2027"><span>Intern Workspace</span>` : '<b>GEEF 2027</b><span>Intern Workspace</span>';
+  const form = st.step === 1
+    ? `<form data-form="send"><h1>로그인</h1><p class="lg-lead">학번을 입력하면 학교 메일로<br>6자리 확인 코드를 보내 드립니다.</p>
+      <label for="lId">학번</label><input id="lId" type="text" inputmode="numeric" autocomplete="username" value="${esc(st.sid)}" placeholder="10자리 숫자">
+      ${st.msg}<button class="lg-btn" ${st.busy.send ? 'disabled' : ''}>${st.busy.send ? '보내는 중…' : '확인 코드 받기'}</button>
+      <p class="lg-help">코드는 10분 동안 유효하며, 로그인은 12시간 유지됩니다.</p></form>`
+    : `<form data-form="verify"><h1>확인 코드 입력</h1><p class="lg-lead">학번이 등록되어 있으면 학교 메일로 6자리 코드를 보냈습니다.<br>메일이 오지 않으면 스팸함도 확인해 주세요.</p>
+      <label for="lCode">확인 코드</label><input id="lCode" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+      ${st.msg}<button class="lg-btn" ${st.busy.verify ? 'disabled' : ''}>${st.busy.verify ? '확인 중…' : '들어가기'}</button>
+      <div class="lg-links"><button type="button" class="link" data-act="back">학번 다시 입력</button><button type="button" class="link" data-act="resend">코드 다시 받기</button></div>
+      <p class="lg-help">60초 뒤 다시 받을 수 있습니다. 코드를 5번 틀리면 15분 동안 로그인할 수 없습니다.</p></form>`;
+  return `<div class="lg"><div class="lg-in">
+   <div class="lg-top"><div class="lg-mark">${mark}</div><div class="lg-org">${esc(CONFIG.org)}</div></div>
+   <section class="lg-intro">${CONFIG.kv ? `<div class="lg-kv" ${kvStyle()} role="img" aria-label="GEEF 2027 키 비주얼"></div>` : ''}
+    <div class="lg-eye">${esc(CONFIG.edition)}</div><h2>${esc(CONFIG.name)}</h2><p class="lg-when">${esc(CONFIG.dates)} · ${esc(CONFIG.venueKo)}</p>
+    <dl class="lg-dates">${CONFIG.keyDates.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>
+   <section class="lg-form">${form}<div class="lg-side">선발된 인턴만 이용할 수 있습니다. 공용 컴퓨터에서는 사용 후 로그아웃해 주세요. 로그아웃하면 이 브라우저에 남은 작성 중인 초안도 지웁니다.</div></section>
+   <div class="lg-bot"><span>${esc(CONFIG.org)}</span><span>${esc(CONFIG.contact)}</span></div>
+  </div></div>`;
 }
 
 const V = {};
