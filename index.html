@@ -158,12 +158,14 @@ details summary{cursor:pointer;color:var(--link);font-size:13px;margin-top:6px}
 .kv .cap{position:absolute;right:10px;bottom:6px;font-size:11px;opacity:.6}
 .kvband{height:92px;display:flex;flex-direction:column;justify-content:center;padding:0 22px;margin:-22px calc(-1*clamp(16px,3vw,36px)) 22px}
 .kvband b{font-size:18px}.kvband span{font-size:13.5px;opacity:.9}
-.lgwrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:calc(100vh - 40px)}
+.lgwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100vh;min-height:100dvh}
 .lgwrap .kv{display:flex;flex-direction:column;justify-content:flex-end;padding:36px}
 .lgwrap .kv b{font-size:30px;line-height:1.2}.lgwrap .kv span{font-size:15px;opacity:.9;margin-top:6px}
 @media(max-width:760px){.lgwrap{grid-template-columns:minmax(0,1fr);min-height:0}.lgwrap .kv{min-height:150px;padding:20px}.lgwrap .kv b{font-size:22px}}
 .brand img{height:26px;display:block}
 .login{max-width:400px;width:100%;margin:8vh auto 40px;padding:0 20px}
+.lgwrap .login{align-self:center;margin:0 auto;padding:48px 24px}
+@media(max-width:760px){.lgwrap .login{align-self:start;padding:32px 20px}}
 .login .brand{margin-bottom:20px}
 .actbtn{font-size:17px;padding:12px 26px;min-height:50px}
 [hidden]{display:none!important}
@@ -178,7 +180,7 @@ aside .nv button.soon{color:var(--faint)}
  * 배포 주소를 아래 API_URL에 넣으세요. 주소는 「배포 관리 → 편집 → 새 버전」으로 다시 배포해도 그대로입니다.
  * 이 파일은 공개 저장소에 올라가므로 비밀번호·연락처 같은 비밀 정보를 넣지 않습니다.
  */
-const API_URL = 'https://script.google.com/macros/s/AKfycbxB9WH5QGzvGSUe7POqObbnFzFDlBFnND0F7YKFoG9M76Lo9EnLKpxwHQADI6YQIvwA0g/exec';
+const API_URL = '';
 const CONFIG = { logo: '', kv: '', name: 'Global Engagement & Empowerment Forum on Sustainable Development', dates: '2027. 3. 11.(목)–12.(금)', venue: 'Yonsei University' };
 // 1월 초에 열 메뉴(서버 기능을 만든 뒤 true로 바꿈)
 const SOON = { help: '작업 도우미', rev: '산출물 검토', lib: '자료실' };
