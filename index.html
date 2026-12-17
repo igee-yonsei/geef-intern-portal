@@ -170,16 +170,17 @@ details summary{cursor:pointer;color:var(--link);font-size:13px;margin-top:6px}
 .actbtn{font-size:17px;padding:12px 26px;min-height:50px}
 [hidden]{display:none!important}
 /* 로그인 화면(B안: 비대칭 업무 플랫폼형, 2026. 12. 17.) */
-.lg{font-size:clamp(15px,.42vw + 9px,17px);min-height:100vh;min-height:100dvh;border-top:4px solid var(--yb);word-break:keep-all}
-.lg-in{min-height:calc(100vh - 4px);min-height:calc(100dvh - 4px);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;max-width:1600px;margin:0 auto;padding:0 clamp(24px,5vw,96px);column-gap:clamp(48px,7vw,140px)}
+.lg{--lg-gap:clamp(40px,5vw,96px);font-size:clamp(15px,.42vw + 9px,17px);min-height:100vh;min-height:100dvh;border-top:4px solid var(--yb);word-break:keep-all}
+.lg-in{min-height:calc(100vh - 4px);min-height:calc(100dvh - 4px);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;max-width:1600px;margin:0 auto;padding:0 clamp(24px,5vw,96px)}
+.lg-main{align-self:center;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:stretch;padding:1.5em 0 3em}
 .lg-top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2em 0}
 .lg-mark{display:flex;align-items:baseline;gap:.75em}
 .lg-mark b{font-size:1.125em;font-weight:800;color:var(--yb);letter-spacing:-.01em}
+.lg-mark img{height:28px;width:auto;display:block}
 .lg-mark span{font-size:.8125em;color:var(--mut);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
-.lg-mark img{height:1.6em}
 .lg-org{font-size:.875em;color:var(--mut)}
 .lg-eye{font-size:.75em;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
-.lg-intro{align-self:center;padding-bottom:2.5em}
+.lg-intro{display:flex;flex-direction:column;justify-content:center;padding-right:var(--lg-gap)}
 .lg-kv{height:clamp(80px,9vw,150px);background:var(--yb) center/cover no-repeat;margin-bottom:2em}
 .lg-intro h2{font-size:clamp(2.1em,2.5vw,3.2rem);line-height:1.18;font-weight:700;letter-spacing:-.025em;margin:.5em 0 .6em;max-width:14em}
 .lg-when{font-size:1.0625em;color:var(--mut);margin:0}
@@ -187,9 +188,10 @@ details summary{cursor:pointer;color:var(--link);font-size:13px;margin-top:6px}
 .lg-dates div{padding:1em 1em 0 0}
 .lg-dates dt{font-size:.8125em;color:var(--faint)}
 .lg-dates dd{margin:.35em 0 0;font-size:1.125em;font-weight:600}
-.lg-form{align-self:center;padding:0 0 2.5em clamp(40px,5vw,96px);border-left:1px solid var(--line);max-width:540px}
+.lg-form{display:flex;flex-direction:column;justify-content:center;padding:.25em 0 .25em var(--lg-gap);border-left:1px solid var(--line)}
+.lg-form>*{max-width:460px}
 .lg-form h1{font-size:1.75em;font-weight:700;letter-spacing:-.02em;margin:0 0 .3em}
-.lg-lead{font-size:.9375em;color:var(--mut);line-height:1.6;margin:0 0 2em}
+.lg-lead{font-size:.9375em;color:var(--mut);line-height:1.65;margin:0 0 2em;text-wrap:balance}
 .lg-form label{font-size:.875em;font-weight:600;margin:0 0 .5em;display:block;color:var(--ink)}
 .lg-form input{width:100%;height:3.25em;border:1px solid var(--line2);border-radius:4px;padding:0 .9em;font-size:1.0625em;background:#fff}
 .lg-form input:focus{outline:2px solid var(--yb);outline-offset:-1px;border-color:var(--yb)}
@@ -201,12 +203,15 @@ details summary{cursor:pointer;color:var(--link);font-size:13px;margin-top:6px}
 .lg-side{font-size:.8125em;color:var(--mut);margin-top:2.5em;padding-top:1.1em;border-top:1px solid var(--line);line-height:1.8}
 .lg-form .msg{font-size:.875em}
 .lg-bot{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;font-size:.8125em;color:var(--faint);padding:1.5em 0 2em;border-top:1px solid var(--line)}
-@media(max-width:900px){.lg-in{grid-template-columns:minmax(0,1fr);padding:0 20px}.lg-top{padding:1.25em 0}.lg-org{display:none}
+@media(max-width:900px){.lg-in{padding:0 20px}.lg-main{display:flex;flex-direction:column;align-self:start;padding:0}.lg-intro{padding-right:0}.lg-form>*{max-width:none}.lg-top{padding:1.25em 0}.lg-org{display:none}
  .lg-form{order:1;border-left:0;padding:.25em 0 2em;max-width:none}
  .lg-intro{order:2;border-top:1px solid var(--line);padding:1.5em 0 1.75em}.lg-intro h2{font-size:1.6em;margin:.4em 0}.lg-dates{grid-template-columns:repeat(2,1fr);margin-top:1.25em}.lg-dates div{padding:.75em 0 .25em}
  .lg-bot{order:3;flex-direction:column;gap:4px}}
 
 aside .nv button.soon{color:var(--faint)}
+.chgtype{border:0;padding:0;margin:12px 0 4px;display:flex;gap:6px 20px;flex-wrap:wrap}
+.chgtype legend{font-size:13px;font-weight:600;margin:0 0 6px;padding:0;width:100%}
+.chgtype label{display:inline-flex;align-items:center;gap:6px;font-size:14px;margin:0;font-weight:400;min-height:32px}
 </style>
 <div id="toast" class="toast" hidden></div>
 <aside class="drawer" id="drawer" hidden aria-label="작성 지침"></aside>
@@ -217,24 +222,34 @@ aside .nv button.soon{color:var(--faint)}
  * 배포 주소를 아래 API_URL에 넣으세요. 주소는 「배포 관리 → 편집 → 새 버전」으로 다시 배포해도 그대로입니다.
  * 이 파일은 공개 저장소에 올라가므로 비밀번호·연락처 같은 비밀 정보를 넣지 않습니다.
  */
-const API_URL = 'https://script.google.com/macros/s/AKfycbxB9WH5QGzvGSUe7POqObbnFzFDlBFnND0F7YKFoG9M76Lo9EnLKpxwHQADI6YQIvwA0g/exec';
+const API_URL = '';
 const CONFIG = {
   logo: '', kv: '', // 공식 로고·키 비주얼 이미지 주소(정해지면 넣음)
   name: 'Global Engagement & Empowerment Forum on Sustainable Development',
-  edition: '9th Global Engagement & Empowerment Forum',
+  edition: 'The 9th GEEF',
   dates: '2027. 3. 11.(목)–12.(금)', venue: 'Yonsei University', venueKo: '연세대학교 신촌캠퍼스',
-  org: '연세대학교 글로벌사회공헌원', contact: '문의 행정팀 02-2123-4422',
+  org: '연세대학교 글로벌사회공헌원', contact: '문의 igee@yonsei.ac.kr · 02-2123-4423',
   keyDates: [['오리엔테이션', '1. 14.(목)'], ['합동 리허설', '3. 10.(수)'], ['포럼', '3. 11.–12.'], ['활동 종료', '3. 31.(수)']],
 };
 // 1월 초에 열 메뉴(서버 기능을 만든 뒤 true로 바꿈)
 const SOON = { help: '작업 도우미', rev: '산출물 검토', lib: '자료실' };
 
 const DESC = {
-  '첫 인사': '기획 교수님께 첫 인사 메일(OT 설명대로, 검토 없이 발송)', '세션명': '세션명 가안을 교수님께 확인', 'CN': 'Concept Note 작성과 교수님 검토',
-  '연사 정보': '연사 폼으로 약력·표기·동의 받기', '표기 최종 확인': '세션명과 연사 이름·직함·소속(국·영문) 최종 확인. 인쇄물·홈페이지 기준',
-  '명찰': '명찰에 들어갈 정보 확인', '홈페이지 입력': '약력·사진·CN을 홈페이지에 입력', '세션 가이드': '연사별 안내문 보내기', '발표자료': '발표자료 최종본 받기',
-  'Report 원고': '세션 Report 원고 제출', 'Proceedings 원고': 'igee Proceedings 원고 제출',
+  '첫 인사': '기획 교수님께 첫 인사 메일 발송(오리엔테이션 안내에 따라 검토 없이 발송)', '세션명': '세션명 가안을 기획 교수님께 확인', 'CN': 'Concept Note 작성 및 기획 교수님 검토',
+  '연사 정보': '연사 정보 폼으로 약력·표기·동의 수합', '표기 최종 확인': '세션명과 연사 성명·직함·소속(국문·영문) 최종 확인. 인쇄물·홈페이지 기준',
+  '명찰': '명찰에 들어갈 정보 확인', '홈페이지 입력': '약력·사진·Concept Note를 홈페이지에 입력', '세션 가이드': '연사별 세션 가이드 발송', '발표자료': '발표자료 최종본 수합',
+  'Report 원고': 'GEEF 2027 Report 세션 원고 제출', 'Proceedings 원고': 'igee Proceedings 원고 제출',
 };
+// 화면에 보이는 단계 이름(시트·서버의 단계 값은 그대로 둠)
+const STAGE_LABEL = {
+  '첫 인사': '첫 인사 메일', '세션명': '세션명 확인', 'CN': 'Concept Note', '연사 정보': '연사 정보 수합', '표기 최종 확인': '표기 최종 확인',
+  '명찰': '명찰 정보 확인', '홈페이지 입력': '홈페이지 정보 입력', '세션 가이드': '세션 가이드 발송', '발표자료': '발표자료 수합',
+  'Report 원고': 'Report 원고 제출', 'Proceedings 원고': 'Proceedings 원고 제출',
+};
+const SL = g => STAGE_LABEL[g] || g;
+// 일정 변경 유형: 저장 값(쉼·추가)은 그대로, 화면에는 활동 취소·활동 추가
+const CHG_LABEL = v => String(v || '').replace(/^쉼/, '활동 취소').replace(/^추가/, '활동 추가');
+const SLOTS = ['종일', '오전', '오후'];
 const SCLS = { '시작 전': '', '진행 중': 's-doing', '회신 대기': 's-wait', '회신 없음': 's-none', '완료': 's-done', '해당 없음': 's-na' };
 const TC = { 'c-red': 't-red', 'c-warn': 't-org', 'c-blue': 't-blu', 'c-ok': 't-grn', 'c-grey': 't-mut' };
 const CHG_OPTIONS = ['쉼(종일)', '쉼(오전)', '쉼(오후)', '추가(종일)', '추가(오전)', '추가(오후)'];
@@ -274,7 +289,7 @@ const findS = id => mine().find(s => s.id === id);
 
 // ───────── 서버 ─────────
 async function api(action, data) {
-  if (!API_URL) throw Object.assign(new Error('API_URL이 비어 있습니다. app 설정을 확인해 주세요.'), { code: 'config' });
+  if (!API_URL) throw Object.assign(new Error('포털 설정이 완료되지 않았습니다. 행정팀에 문의해 주세요.'), { code: 'config' });
   const body = Object.assign({ action }, data || {});
   if (st.token && !body.token) body.token = st.token;
   let j;
@@ -282,11 +297,11 @@ async function api(action, data) {
     const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify(body) }); // Content-Type 없이(사전 요청 없음)
     j = await r.json();
   } catch (e) {
-    throw Object.assign(new Error('서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.'), { code: 'net' });
+    throw Object.assign(new Error('서버에 연결하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요. 문제가 계속되면 행정팀에 문의해 주세요.'), { code: 'net' });
   }
   if (!j.ok) {
     if (j.error === 'auth' && action !== 'verifyCode') { endSession(j.msg); }
-    throw Object.assign(new Error(j.msg || '처리하지 못했습니다.'), { code: j.error });
+    throw Object.assign(new Error(j.msg || '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.'), { code: j.error });
   }
   return j;
 }
@@ -314,14 +329,14 @@ function waitInfo(s, g) {
   if (r) {
     if (T <= r) return { cls: 'c-blue', txt: `회신 기한 ${fmt(r)} · ${days(T, r) === 0 ? '오늘' : 'D-' + days(T, r)}`, lvl: 0, r };
     const re = nextWork(r), al = nextWork(re);
-    if (T >= al) return { cls: 'c-red', txt: `기한 ${fmt(r)} 지남 · 그룹 팀장에게 자동 공유`, lvl: 2, r };
-    if (T >= re) return { cls: 'c-warn', txt: `기한 ${fmt(r)} 지남 · 다시 보내기`, lvl: 1, r };
-    return { cls: 'c-blue', txt: `기한 ${fmt(r)} 지남 · ${fmt(re)} 다시 보내기`, lvl: 0, r };
+    if (T >= al) return { cls: 'c-red', txt: `회신 기한 ${fmt(r)} 초과 · 그룹 팀장 화면에 표시됨`, lvl: 2, r };
+    if (T >= re) return { cls: 'c-warn', txt: `회신 기한 ${fmt(r)} 초과 · 회신 재요청`, lvl: 1, r };
+    return { cls: 'c-blue', txt: `회신 기한 ${fmt(r)} 초과 · ${fmt(re)} 회신 재요청`, lvl: 0, r };
   }
   if (!since) return { cls: 'c-blue', txt: '회신 대기', lvl: 0 };
   const n = days(since, T);
-  if (n >= 5) return { cls: 'c-red', txt: `${n}일째 회신 없음 · 그룹 팀장에게 자동 공유`, lvl: 2 };
-  if (n >= 3) return { cls: 'c-warn', txt: `${n}일째 · 다시 보내기`, lvl: 1 };
+  if (n >= 5) return { cls: 'c-red', txt: `회신 대기 ${n}일째 · 그룹 팀장 화면에 표시됨`, lvl: 2 };
+  if (n >= 3) return { cls: 'c-warn', txt: `회신 대기 ${n}일째 · 회신 재요청`, lvl: 1 };
   return { cls: 'c-blue', txt: `회신 대기 ${n}일째`, lvl: 0 };
 }
 function nextDue(s) {
@@ -330,7 +345,7 @@ function nextDue(s) {
     const v = s.st[g]; if (v === '완료' || v === '해당 없음' || v === NO_REPLY) return;
     const d = DATES(g), w = v === '회신 대기' && d.reply, dt = w ? d.reply : d.due;
     if (!dt) return;
-    if (!best || dt < best.dt) best = { dt, what: w ? `${g} 회신 기한` : `${g} 마감`, g };
+    if (!best || dt < best.dt) best = { dt, what: w ? `${SL(g)} 회신 기한` : `${SL(g)} 마감`, g };
   });
   return best;
 }
@@ -343,17 +358,17 @@ function todoItems() {
       const go = ['open', s.id, g];
       if (v === '회신 대기') {
         const w = waitInfo(s, g); if (!w) return;
-        if (w.lvl === 2) out.push({ p: 1, c: 't-red', k: '기한 지남', t: `${g} 회신 기한이 지났습니다. 한 번 더 요청하세요(그룹 팀장에게는 자동으로 공유됨)`, sid: s.id, go });
-        else if (w.lvl === 1) out.push({ p: 2, c: 't-org', k: '다시 보내기', t: `${g} 회신 요청 다시 보내기(담당 교수·igee@ 참조)`, sid: s.id, go });
-        else if (w.r && days(T, w.r) <= 7) out.push({ p: 4, c: 't-blu', k: '7일 안', t: `${g} 회신 기한 ${fmt(w.r)}`, sid: s.id, go });
+        if (w.lvl === 2) out.push({ p: 1, c: 't-red', k: '회신 기한 초과', t: `${SL(g)} 회신 기한이 지났습니다. 회신을 다시 요청해 주세요(그룹 팀장 화면에도 표시됩니다).`, sid: s.id, go });
+        else if (w.lvl === 1) out.push({ p: 2, c: 't-org', k: '회신 재요청', t: `${SL(g)} 회신 재요청(기획 교수님·igee@yonsei.ac.kr 참조)`, sid: s.id, go });
+        else if (w.r && days(T, w.r) <= 7) out.push({ p: 4, c: 't-blu', k: '7일 이내', t: `${SL(g)} 회신 기한 ${fmt(w.r)}`, sid: s.id, go });
         return;
       }
       const due = DATES(g).due; if (!due) return;
-      if (due < T) out.push({ p: 0, c: 't-red', k: '마감 지남', t: `${g} 마감 ${fmt(due)}`, sid: s.id, go });
-      else if (days(T, due) <= 7) out.push({ p: 4, c: 't-blu', k: '7일 안', t: `${g} 마감 ${fmt(due)}`, sid: s.id, go });
+      if (due < T) out.push({ p: 0, c: 't-red', k: '마감 초과', t: `${SL(g)} 마감 ${fmt(due)}`, sid: s.id, go });
+      else if (days(T, due) <= 7) out.push({ p: 4, c: 't-blu', k: '7일 이내', t: `${SL(g)} 마감 ${fmt(due)}`, sid: s.id, go });
     });
   });
-  if (st.user?.lead) grpRows().forEach(r => { if (r.worst && r.worst.w.lvl === 2) out.push({ p: 1, c: 't-red', k: '우리 그룹', t: `${r.who} · ${r.worst.g} — 오소연 교수님께 전달 후 「회신 없음」 표시`, sid: r.id, go: ['grp'] }); });
+  if (st.user?.lead) grpRows().forEach(r => { if (r.worst && r.worst.w.lvl === 2) out.push({ p: 1, c: 't-red', k: '그룹 진행 현황', t: `${r.who} · ${SL(r.worst.g)} — 오소연 교수님께 전달한 뒤 「회신 없음」으로 표시해 주세요.`, sid: r.id, go: ['grp'] }); });
   return out.sort((a, b) => a.p - b.p);
 }
 function grpRows() {
@@ -371,21 +386,21 @@ const roleText = u => `${u.role}${u.group ? ' · ' + u.group : ''}`;
 function login() {
   const mark = CONFIG.logo ? `<img src="${esc(CONFIG.logo)}" alt="GEEF 2027"><span>Intern Workspace</span>` : '<b>GEEF 2027</b><span>Intern Workspace</span>';
   const form = st.step === 1
-    ? `<form data-form="send"><h1>로그인</h1><p class="lg-lead">학번을 입력하면 학교 메일로<br>6자리 확인 코드를 보내 드립니다.</p>
-      <label for="lId">학번</label><input id="lId" type="text" inputmode="numeric" autocomplete="username" value="${esc(st.sid)}" placeholder="10자리 숫자">
-      ${st.msg}<button class="lg-btn" ${st.busy.send ? 'disabled' : ''}>${st.busy.send ? '보내는 중…' : '확인 코드 받기'}</button>
-      <p class="lg-help">코드는 10분 동안 유효하며, 로그인은 12시간 유지됩니다.</p></form>`
-    : `<form data-form="verify"><h1>확인 코드 입력</h1><p class="lg-lead">학번이 등록되어 있으면 학교 메일로 6자리 코드를 보냈습니다.<br>메일이 오지 않으면 스팸함도 확인해 주세요.</p>
-      <label for="lCode">확인 코드</label><input id="lCode" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
-      ${st.msg}<button class="lg-btn" ${st.busy.verify ? 'disabled' : ''}>${st.busy.verify ? '확인 중…' : '들어가기'}</button>
-      <div class="lg-links"><button type="button" class="link" data-act="back">학번 다시 입력</button><button type="button" class="link" data-act="resend">코드 다시 받기</button></div>
-      <p class="lg-help">60초 뒤 다시 받을 수 있습니다. 코드를 5번 틀리면 15분 동안 로그인할 수 없습니다.</p></form>`;
+    ? `<form data-form="send"><h1>인턴 포털 로그인</h1><p class="lg-lead">학번을 입력하면 등록된 학교 이메일로 6자리 인증 코드가 발송됩니다.</p>
+      <label for="lId">학번</label><input id="lId" type="text" inputmode="numeric" autocomplete="username" value="${esc(st.sid)}" maxlength="10" placeholder="10자리 숫자">
+      ${st.msg}<button class="lg-btn" ${st.busy.send ? 'disabled' : ''}>${st.busy.send ? '발송 중…' : '인증 코드 받기'}</button>
+      <p class="lg-help">인증 코드는 10분간 유효하며, 로그인 상태는 12시간 유지됩니다.</p></form>`
+    : `<form data-form="verify"><h1>인증 코드 입력</h1><p class="lg-lead">등록된 학번이면 학교 이메일로 6자리 인증 코드가 발송되었습니다. 메일이 보이지 않으면 스팸메일함을 확인해 주세요.</p>
+      <label for="lCode">인증 코드</label><input id="lCode" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+      ${st.msg}<button class="lg-btn" ${st.busy.verify ? 'disabled' : ''}>${st.busy.verify ? '확인 중…' : '로그인'}</button>
+      <div class="lg-links"><button type="button" class="link" data-act="back">학번 다시 입력</button><button type="button" class="link" data-act="resend">인증 코드 재발송</button></div>
+      <p class="lg-help">인증 코드는 60초 후 재발송할 수 있습니다. 5회 잘못 입력하면 해당 코드는 사용할 수 없으며 15분간 로그인이 제한됩니다.</p></form>`;
   return `<div class="lg"><div class="lg-in">
    <div class="lg-top"><div class="lg-mark">${mark}</div><div class="lg-org">${esc(CONFIG.org)}</div></div>
-   <section class="lg-intro">${CONFIG.kv ? `<div class="lg-kv" ${kvStyle()} role="img" aria-label="GEEF 2027 키 비주얼"></div>` : ''}
+   <div class="lg-main"><section class="lg-intro">${CONFIG.kv ? `<div class="lg-kv" ${kvStyle()} role="img" aria-label="GEEF 2027 키 비주얼"></div>` : ''}
     <div class="lg-eye">${esc(CONFIG.edition)}</div><h2>${esc(CONFIG.name)}</h2><p class="lg-when">${esc(CONFIG.dates)} · ${esc(CONFIG.venueKo)}</p>
     <dl class="lg-dates">${CONFIG.keyDates.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>
-   <section class="lg-form">${form}<div class="lg-side">선발된 인턴만 이용할 수 있습니다. 공용 컴퓨터에서는 사용 후 로그아웃해 주세요. 로그아웃하면 이 브라우저에 남은 작성 중인 초안도 지웁니다.</div></section>
+   <section class="lg-form">${form}<div class="lg-side">GEEF 2027 인턴 전용 포털입니다. 공용 PC 이용 시 반드시 로그아웃해 주세요. 로그아웃 시 브라우저에 임시 저장된 초안이 삭제됩니다.</div></section></div>
    <div class="lg-bot"><span>${esc(CONFIG.org)}</span><span>${esc(CONFIG.contact)}</span></div>
   </div></div>`;
 }
@@ -394,20 +409,20 @@ const V = {};
 V.sess = () => {
   const u = st.user, T = TODAY(), it = todoItems(), ev = pd(u.event);
   const up = mine().map(nextDue).filter(Boolean).sort((a, b) => a.dt - b.dt).find(x => x.dt >= T);
-  const todo = it.length ? `<table class="todo"><tbody>${it.map(x => `<tr class="click" data-act="go" data-go="${esc(x.go.join('|'))}"><td class="k"><span class="mk ${x.c}">${x.k}</span></td><td><b>${esc(x.sid)}</b> ${esc(x.t)}</td><td class="go"><button class="link" data-act="go" data-go="${esc(x.go.join('|'))}">열기</button></td></tr>`).join('')}</tbody></table>` : '<p class="mut">지금 처리할 일이 없습니다.</p>';
+  const todo = it.length ? `<table class="todo"><tbody>${it.map(x => `<tr class="click" data-act="go" data-go="${esc(x.go.join('|'))}"><td class="k"><span class="mk ${x.c}">${x.k}</span></td><td><b>${esc(x.sid)}</b> ${esc(x.t)}</td><td class="go"><button class="link" data-act="go" data-go="${esc(x.go.join('|'))}">열기</button></td></tr>`).join('')}</tbody></table>` : '<p class="mut">지금 처리할 업무가 없습니다.</p>';
   const rows = mine().map(s => {
     const n = nextDue(s), late = n && n.dt < T;
-    const waits = STAGES().filter(g => s.st[g] === '회신 대기' || s.st[g] === NO_REPLY).map(g => { const w = waitInfo(s, g); return w ? `<div class="mk ${TC[w.cls]}" style="font-weight:${w.lvl ? 600 : 400}">${esc(g)} · ${esc(w.txt)}</div>` : ''; }).join('');
+    const waits = STAGES().filter(g => s.st[g] === '회신 대기' || s.st[g] === NO_REPLY).map(g => { const w = waitInfo(s, g); return w ? `<div class="mk ${TC[w.cls]}" style="font-weight:${w.lvl ? 600 : 400}">${esc(SL(g))} · ${esc(w.txt)}</div>` : ''; }).join('');
     return `<tr class="click" data-act="open" data-sid="${esc(s.id)}"><td><b>${esc(s.id)}</b> <button class="link" style="font-size:14.5px;text-decoration:none;color:var(--ink);font-weight:600" data-act="open" data-sid="${esc(s.id)}">${esc(s.title)}</button><div class="small mut">${[s.when, s.venue, s.prof].filter(Boolean).map(esc).join(' · ')}</div></td>
       <td>${n ? `<span class="${late ? 't-red' : ''}" style="font-weight:600">${fmt(n.dt)}</span>${late ? ' <span class="t-red small">지남</span>' : ` <span class="faint small">D-${days(T, n.dt)}</span>`}<div class="small mut">${esc(n.what)}</div>` : '—'}</td>
       <td class="small">${waits || '<span class="faint">—</span>'}</td>
       <td class="small">${GROUPS().map(gr => { const d = doneN(s, gr); return `<div><span class="faint">${esc(gr.n.split(' ')[1] || gr.n)}</span> <span class="${d === gr.s.length ? 't-grn' : ''}">${d}/${gr.s.length}</span></div>`; }).join('')}</td></tr>`;
   }).join('');
-  return `<div class="kv kvband" ${kvStyle()}><b>GEEF 2027 · ${esc(CONFIG.dates)}</b><span>${ev ? `행사까지 ${days(T, ev)}일 · ` : ''}${esc(CONFIG.venue)}</span></div><h1>내 세션</h1><div class="meta">${fmt(T)} · ${esc(u.name)} · ${esc(roleText(u))}</div>
-   <div class="sec"><div class="sech"><h2>처리할 일</h2><span class="cnt">${it.length}건</span><span class="r small faint">마감 지남 → 회신 → 7일 안 순</span></div>${todo}
-   ${it.some(x => x.p === 4) ? '' : `<p class="note">7일 안에 마감되는 일은 없습니다.${up ? ` 다음은 ${fmt(up.dt)} ${esc(up.what)}.` : ''}</p>`}</div>
-   <div class="sec"><div class="sech"><h2>담당 세션</h2><span class="cnt">${mine().length}개</span><span class="r small faint">마감 날짜는 담당자가 「마감 일정」에서 고치면 바로 바뀝니다</span></div>
-   ${mine().length ? `<div class="scroll"><table class="sest"><thead><tr><th>세션</th><th style="width:150px">다음 마감</th><th style="width:270px">회신</th><th style="width:90px">단계</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="mut">아직 배정된 세션이 없습니다. 세션은 오리엔테이션 때 배정합니다.</p>'}</div>`;
+  return `<div class="kv kvband" ${kvStyle()}><b>GEEF 2027 · ${esc(CONFIG.dates)}</b><span>${ev ? `행사까지 ${days(T, ev)}일 · ` : ''}${esc(CONFIG.venueKo)}</span></div><h1>내 세션</h1><div class="meta">${fmt(T)} · ${esc(u.name)} · ${esc(roleText(u))}${u.end ? ` · 활동 종료일 ${esc(u.end)}` : ''}</div>
+   <div class="sec"><div class="sech"><h2>처리할 업무</h2><span class="cnt">${it.length}건</span><span class="r small faint">마감 초과 → 회신 → 7일 이내 순</span></div>${todo}
+   ${it.some(x => x.p === 4) ? '' : `<p class="note">7일 이내에 마감되는 업무가 없습니다.${up ? ` 다음 마감은 ${fmt(up.dt)} ${esc(up.what)}입니다.` : ''}</p>`}</div>
+   <div class="sec"><div class="sech"><h2>담당 세션</h2><span class="cnt">${mine().length}개</span><span class="r small faint">마감일은 행정팀이 정한 일정에 따라 자동으로 표시됩니다</span></div>
+   ${mine().length ? `<div class="scroll"><table class="sest"><thead><tr><th>세션</th><th style="width:150px">다음 마감일</th><th style="width:270px">회신 현황</th><th style="width:90px">진행 현황</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="mut">아직 배정된 세션이 없습니다. 세션은 오리엔테이션에서 배정합니다.</p>'}</div>`;
 };
 
 V.session = () => {
@@ -417,64 +432,76 @@ V.session = () => {
     const v = s.st[g], d = DATES(g), w = (v === '회신 대기' || v === NO_REPLY) ? waitInfo(s, g) : null, late = d.due && d.due < T && v !== '완료' && v !== '해당 없음';
     const busy = st.busy['stg:' + g];
     const opts = STATUS().map(x => `<option ${x === v ? 'selected' : ''} ${x === NO_REPLY && !lead && v !== NO_REPLY ? 'disabled' : ''}>${esc(x)}</option>`).join('');
-    return `<tr id="stg-${STAGES().indexOf(g)}" class="${st.focus === g ? 'focus' : ''}"><td><b style="font-weight:600">${esc(g)}</b><div class="small mut">${esc(DESC[g] || '')}</div></td>
-     <td><select class="st ${SCLS[v] || ''}" data-stage="${esc(g)}" aria-label="${esc(g)} 상태" ${busy ? 'disabled' : ''}>${opts}</select>${busy ? ' <span class="small faint">저장 중…</span>' : ''}</td>
+    return `<tr id="stg-${STAGES().indexOf(g)}" class="${st.focus === g ? 'focus' : ''}"><td><b style="font-weight:600">${esc(SL(g))}</b><div class="small mut">${esc(DESC[g] || '')}</div></td>
+     <td><select class="st ${SCLS[v] || ''}" data-stage="${esc(g)}" aria-label="${esc(SL(g))} 상태" ${busy ? 'disabled' : ''}>${opts}</select>${busy ? ' <span class="small faint">저장 중…</span>' : ''}</td>
      <td class="small dt">${d.due ? `<span class="${late ? 't-red' : ''}">${fmt(d.due)}</span>` : '<span class="faint">미정</span>'}${d.reply ? `<div class="faint">회신 기한 ${fmt(d.reply)}</div>` : ''}</td>
      <td class="small">${w ? `<span class="mk ${TC[w.cls]}">${esc(w.txt)}</span>` : ''}</td></tr>`;
   }).join('')).join('');
   return `<button class="link" data-act="tab" data-v="sess">← 내 세션</button>
    <div style="margin-top:10px" class="faint small">${esc(s.id)} · ${esc(s.intern)} 담당</div><h1>${esc(s.title)}</h1>
    <dl class="dhead"><div><dt>일시</dt><dd>${esc(s.when) || '<span class="faint">미정</span>'}</dd></div><div><dt>회의장</dt><dd>${esc(s.venue) || '<span class="faint">미정</span>'}</dd></div><div><dt>기획</dt><dd>${esc(s.prof) || '<span class="faint">—</span>'}</dd></div><div><dt>진행 방식</dt><dd>${esc(s.mode) || '<span class="faint">미정</span>'}${s.comp ? ' · ' + esc(s.comp) : ''}</dd></div></dl>
-   <div class="sec"><div class="sech"><h2>진행 단계</h2><span class="r small faint">마감 = 내가 이 단계를 끝낼 날 · 회신 기한 = 교수님·연사가 답할 날</span></div>
-    <div class="scroll"><table class="stgt"><thead><tr><th>단계</th><th style="width:150px">상태</th><th style="width:140px">마감</th><th style="width:260px">회신</th></tr></thead><tbody>${stRows}</tbody></table></div>
-    <p class="note">메일을 보내고 답을 기다릴 때는 「회신 대기」로 바꾸세요. 기다린 날짜가 자동으로 기록됩니다.${lead ? '' : ' 「회신 없음」은 그룹 팀장이 표시합니다.'}</p></div>
-   <div class="sec"><div class="sech"><h2>진행 방식</h2><span class="r small faint">세션 가이드와 PCO 공유에 쓰입니다</span></div>
-    <form data-form="mode"><div class="f2" style="max-width:640px"><div><label for="pMode">방식</label><select id="pMode"><option value="" ${!s.mode ? 'selected' : ''}>고르기</option><option ${s.mode === '발표식' ? 'selected' : ''}>발표식</option><option ${s.mode === '토론식' ? 'selected' : ''}>토론식</option></select></div><div><label for="pComp">인원 구성</label><input id="pComp" type="text" maxlength="200" value="${esc(s.comp)}" placeholder="예: 좌장 1, 패널 3 (온라인 1)"></div></div>
+   <div class="sec"><div class="sech"><h2>진행 단계</h2><span class="r small faint">마감일: 인턴이 단계를 완료할 날짜 · 회신 기한: 교수님·연사의 회신 기한</span></div>
+    <div class="scroll"><table class="stgt"><thead><tr><th>단계</th><th style="width:150px">상태</th><th style="width:140px">마감일</th><th style="width:260px">회신 현황</th></tr></thead><tbody>${stRows}</tbody></table></div>
+    <p class="note">메일을 보낸 뒤 회신을 기다릴 때는 「회신 대기」로 변경해 주세요. 회신 대기 시작일이 자동으로 기록됩니다.${lead ? '' : ' 「회신 없음」은 그룹 팀장이 표시합니다.'}</p></div>
+   <div class="sec"><div class="sech"><h2>진행 방식</h2><span class="r small faint">세션 가이드 작성과 PCO 공유에 활용됩니다</span></div>
+    <form data-form="mode"><div class="f2" style="max-width:640px"><div><label for="pMode">진행 방식</label><select id="pMode"><option value="" ${!s.mode ? 'selected' : ''}>선택</option><option ${s.mode === '발표식' ? 'selected' : ''}>발표식</option><option ${s.mode === '토론식' ? 'selected' : ''}>토론식</option></select></div><div><label for="pComp">인원 구성</label><input id="pComp" type="text" maxlength="200" value="${esc(s.comp)}" placeholder="예: 좌장 1, 패널 3 (온라인 1)"></div></div>
     <div style="margin-top:10px"><button class="btn" ${st.busy.mode ? 'disabled' : ''}>${st.busy.mode ? '저장 중…' : '저장'}</button></div></form></div>
-   <div class="sec"><div class="sech"><h2>연사</h2></div><p class="mut">연사 등록과 사진 올리기는 1월 초에 열립니다. 그 전까지는 지금처럼 메일로 받아 주세요.</p></div>`;
+   <div class="sec"><div class="sech"><h2>연사</h2></div><p class="mut">연사 등록과 사진 업로드 기능은 준비 중입니다. 그 전까지는 이메일로 받아 주세요.</p></div>`;
 };
+
+// 일정 변경 신청 양식: 활동일 이동(취소+추가 두 줄) / 활동 취소 / 활동 추가
+const CHG_TYPES = [['move', '활동일 이동'], ['off', '활동 취소'], ['add', '활동 추가']];
+function chgForm(minDay) {
+  const t = st.chgType || 'move', d = st.chgDraft || {};
+  const date = (id, label) => `<div><label for="${id}">${label}</label><input id="${id}" type="date" min="${minDay}" value="${esc(d[id] || '')}"></div>`;
+  const fields = t === 'move' ? date('cOff', '취소할 날짜') + date('cAdd', '대신 활동할 날짜') : t === 'off' ? date('cOff', '취소할 날짜') : date('cAdd', '추가할 날짜');
+  return `<form data-form="chg" class="panel"><div class="small mut">일정 변경 사유는 행정팀에 별도로 전달해 주세요. 행정팀 승인 후 변경된 일정이 반영됩니다.</div>
+   <fieldset class="chgtype"><legend>변경 유형</legend>${CHG_TYPES.map(([k, l]) => `<label><input type="radio" name="chgType" value="${k}" ${t === k ? 'checked' : ''}> ${l}</label>`).join('')}</fieldset>
+   <div class="f2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))">${fields}<div><label for="cSlot">시간대</label><select id="cSlot">${SLOTS.map(x => `<option ${d.cSlot === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div></div>
+   ${t === 'move' ? '<p class="note">신청하면 활동 취소와 활동 추가가 각각 한 건씩 접수됩니다.</p>' : ''}
+   <div style="margin-top:10px;display:flex;gap:8px"><button class="btn pri" ${st.busy.chg ? 'disabled' : ''}>${st.busy.chg ? '신청 중…' : '변경 신청'}</button><button type="button" class="btn" data-act="chgOpen">닫기</button></div></form>`;
+}
+const keepChg = () => { st.chgDraft = { cOff: val('cOff') || st.chgDraft?.cOff || '', cAdd: val('cAdd') || st.chgDraft?.cAdd || '', cSlot: val('cSlot') || st.chgDraft?.cSlot || '종일' }; };
 
 V.act = () => {
   const a = st.act, T = TODAY();
-  if (!a) return '<h1>활동 기록</h1><p class="mut">불러오는 중…</p>';
+  if (!a) return '<h1>활동 기록</h1><p class="mut">불러오는 중입니다…</p>';
   const plan = (a.plan || []).join('·');
   const now = a.now || {};
-  const today = now.ended ? `<p style="font-size:17px;font-weight:700;margin:12px 0 0">오늘 기록 완료</p><p class="small mut">${esc(now.started)} – ${esc(now.ended)}</p>`
+  const today = now.ended ? `<p style="font-size:17px;font-weight:700;margin:12px 0 0">오늘 활동 기록 완료</p><p class="small mut">${esc(now.started)} – ${esc(now.ended)}</p>`
     : now.started ? `<p style="font-size:17px;font-weight:700;margin:12px 0 0" class="t-grn">활동 중 · ${esc(now.started)}부터</p>
-      <form data-form="actEnd"><div style="max-width:640px"><label for="aWork">오늘 한 일</label><textarea id="aWork" maxlength="1000" placeholder="예: F12 세션명 회신 요청 다시 보냄, CN 수정">${esc(store.get('draft_work') || '')}</textarea><label for="aLink">산출물 링크(선택)</label><input id="aLink" type="url" value="${esc(store.get('draft_link') || '')}" placeholder="https://docs.google.com/..."></div>
-      <div style="margin-top:10px"><button class="btn pri actbtn" ${st.busy.actEnd ? 'disabled' : ''}>${st.busy.actEnd ? '기록 중…' : '활동 마침'}</button></div></form>`
+      <form data-form="actEnd"><div style="max-width:640px"><label for="aWork">오늘의 활동 내용</label><textarea id="aWork" maxlength="1000" placeholder="예: F12 세션명 회신 재요청, F7 Concept Note 수정">${esc(store.get('draft_work') || '')}</textarea><label for="aLink">산출물 링크(선택)</label><input id="aLink" type="url" value="${esc(store.get('draft_link') || '')}" placeholder="https://docs.google.com/..."></div>
+      <div style="margin-top:10px"><button class="btn pri actbtn" ${st.busy.actEnd ? 'disabled' : ''}>${st.busy.actEnd ? '기록 중…' : '활동 종료'}</button></div></form>`
     : `<div style="margin-top:12px"><button class="btn pri actbtn" data-act="actStart" ${st.busy.actStart ? 'disabled' : ''}>${st.busy.actStart ? '기록 중…' : '활동 시작'}</button></div>`;
-  const recent = (a.recent || []).map(l => `<tr><td>${fmt(pd(l.d))}</td><td class="dt">${esc(l.a) || '<span class="faint">—</span>'} – ${l.b ? esc(l.b) : '<span class="mk t-red">마침 기록 없음</span>'}</td><td>${esc(l.work) || '<span class="faint">—</span>'}${/^https:\/\//.test(l.link || '') ? ` · <a href="${esc(l.link)}" target="_blank" rel="noopener">산출물</a>` : ''}</td></tr>`).join('');
+  const recent = (a.recent || []).map(l => `<tr><td>${fmt(pd(l.d))}</td><td class="dt">${esc(l.a) || '<span class="faint">—</span>'} – ${l.b ? esc(l.b) : '<span class="mk t-red">종료 시간 미기록</span>'}</td><td>${esc(l.work) || '<span class="faint">—</span>'}${/^https:\/\//.test(l.link || '') ? ` · <a href="${esc(l.link)}" target="_blank" rel="noopener">산출물</a>` : ''}</td></tr>`).join('');
   const chg = a.changes || [];
   const minDay = iso(T);
-  return `<h1>활동 기록</h1><div class="meta">사무실에서 활동한 날만 기록합니다. 재택 활동일은 기록하지 않습니다.</div>
-   <div class="sec"><div class="sech"><h2>오늘 · ${fmt(T)}</h2><span class="r small faint">${plan ? `활동 요일: ${esc(plan)}` : '활동 요일은 선발 후 정합니다'}</span></div>${today}</div>
-   <div class="sec"><div class="sech"><h2>최근 기록</h2></div>${recent ? `<div class="scroll"><table><thead><tr><th style="width:110px">날짜</th><th style="width:190px">시작–마침</th><th>한 일</th></tr></thead><tbody>${recent}</tbody></table></div>` : '<p class="mut">아직 기록이 없습니다.</p>'}
-    <p class="note">마침 기록을 빠뜨렸다면 행정팀에 알려 주세요.</p></div>
-   <div class="sec"><div class="sech"><h2>일정 변경</h2><span class="r">${st.chgOpen ? '' : '<button class="btn" data-act="chgOpen">신청</button>'}</span></div>
-    ${st.chgOpen ? `<form data-form="chg" class="panel"><div class="small mut">사유는 여기 쓰지 않고 행정팀에 따로 알립니다. 행정팀이 승인하면 활동 일지에 반영됩니다.</div>
-     <div class="f2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))"><div><label for="cDay">바꾸는 날</label><input id="cDay" type="date" min="${minDay}"></div><div><label for="cWhat">내용</label><select id="cWhat">${CHG_OPTIONS.map(o => `<option>${o}</option>`).join('')}</select></div></div>
-     <div style="margin-top:10px;display:flex;gap:8px"><button class="btn pri" ${st.busy.chg ? 'disabled' : ''}>${st.busy.chg ? '신청 중…' : '신청'}</button><button type="button" class="btn" data-act="chgOpen">닫기</button></div></form>` : ''}
-    <table><tbody>${chg.length ? '' : '<tr><td class="mut">신청한 일정 변경이 없습니다.</td></tr>'}${chg.map(c => `<tr><td style="width:110px">${fmt(pd(c.d))}</td><td>${esc(c.what)}</td><td><span class="mk ${c.st === '승인' ? 't-grn' : c.st === '반려' ? 't-red' : 't-org'}">${esc(c.st)}</span></td></tr>`).join('')}</tbody></table></div>`;
+  return `<h1>활동 기록</h1><div class="meta">사무실 활동일에만 기록합니다. 재택 활동은 기록하지 않습니다.</div>
+   <div class="sec"><div class="sech"><h2>오늘 · ${fmt(T)}</h2><span class="r small faint">${plan ? `활동 요일: ${esc(plan)}` : '활동 요일은 선발 후 확정됩니다'}</span></div>${today}</div>
+   <div class="sec"><div class="sech"><h2>최근 활동 기록</h2></div>${recent ? `<div class="scroll"><table><thead><tr><th style="width:110px">날짜</th><th style="width:190px">활동 시간</th><th>활동 내용</th></tr></thead><tbody>${recent}</tbody></table></div>` : '<p class="mut">활동 기록이 없습니다.</p>'}
+    <p class="note">활동 종료 시간을 기록하지 못한 경우 행정팀에 문의해 주세요.</p></div>
+   <div class="sec"><div class="sech"><h2>일정 변경</h2><span class="r">${st.chgOpen ? '' : '<button class="btn" data-act="chgOpen">변경 신청</button>'}</span></div>
+    ${st.chgOpen ? chgForm(minDay) : ''}
+    <table><tbody>${chg.length ? '' : '<tr><td class="mut">일정 변경 신청 내역이 없습니다.</td></tr>'}${chg.map(c => `<tr><td style="width:110px">${fmt(pd(c.d))}</td><td>${esc(CHG_LABEL(c.what))}</td><td><span class="mk ${c.st === '승인' ? 't-grn' : c.st === '반려' ? 't-red' : 't-org'}">${esc(c.st)}</span></td></tr>`).join('')}</tbody></table></div>`;
 };
 
 V.grp = () => {
   const T = TODAY(), u = st.user;
   const list = grpRows().sort((a, b) => (b.worst?.w.lvl || 0) - (a.worst?.w.lvl || 0));
-  const rows = list.map(r => `<tr><td><b>${esc(r.who)}</b></td><td>${esc(r.id)}<div class="small mut">${esc(r.title)}</div></td><td>${r.n ? `${fmt(r.n.dt)}${r.n.dt < T ? ' <span class="t-red small">지남</span>' : ''}<div class="small mut">${esc(r.n.what)}</div>` : '—'}</td>
-   <td class="small">${r.worst ? `<span class="mk ${TC[r.worst.w.cls]}">${esc(r.worst.g)} · ${esc(r.worst.w.txt)}</span>${r.worst.w.lvl === 2 ? `<div style="margin-top:6px"><button class="btn red" data-act="noreply" data-sid="${esc(r.id)}" data-g="${esc(r.worst.g)}" ${st.busy['nr:' + r.id] ? 'disabled' : ''}>「회신 없음」 표시</button></div>` : ''}` : '<span class="faint">—</span>'}</td></tr>`).join('');
-  return `<h1>우리 그룹</h1><div class="meta">${esc(u.role === '총괄 팀장' ? '전체 세션' : u.group)} · 밀린 곳이 위로 옵니다. 산출물 내용은 검토하지 않습니다.</div>
-  <div class="sec">${list.length ? `<div class="scroll"><table class="stack"><thead><tr><th>인턴</th><th>세션</th><th>다음 마감</th><th>회신</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="mut">아직 그룹원 세션이 없습니다.</p>'}
-  <p class="note">「그룹 팀장에게 자동 공유」가 뜨면 오소연 교수님께 전달하고 「회신 없음」을 표시합니다. 연락처와 이메일은 이 화면에 나오지 않습니다.</p></div>`;
+  const rows = list.map(r => `<tr><td><b>${esc(r.who)}</b></td><td>${esc(r.id)}<div class="small mut">${esc(r.title)}</div></td><td>${r.n ? `${fmt(r.n.dt)}${r.n.dt < T ? ' <span class="t-red small">초과</span>' : ''}<div class="small mut">${esc(r.n.what)}</div>` : '—'}</td>
+   <td class="small">${r.worst ? `<span class="mk ${TC[r.worst.w.cls]}">${esc(SL(r.worst.g))} · ${esc(r.worst.w.txt)}</span>${r.worst.w.lvl === 2 ? `<div style="margin-top:6px"><button class="btn red" data-act="noreply" data-sid="${esc(r.id)}" data-g="${esc(r.worst.g)}" ${st.busy['nr:' + r.id] ? 'disabled' : ''}>「회신 없음」 표시</button></div>` : ''}` : '<span class="faint">—</span>'}</td></tr>`).join('');
+  return `<h1>그룹 진행 현황</h1><div class="meta">${esc(u.role === '총괄 팀장' ? '전체 세션' : u.group)} · 진행이 지연된 업무를 우선 표시합니다. 산출물 내용 검토는 그룹 팀장 업무에 포함되지 않습니다.</div>
+  <div class="sec">${list.length ? `<div class="scroll"><table class="stack"><thead><tr><th>인턴</th><th>세션</th><th>다음 마감일</th><th>회신 현황</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="mut">아직 그룹원에게 배정된 세션이 없습니다.</p>'}
+  <p class="note">「그룹 팀장 화면에 표시됨」 업무는 오소연 교수님께 전달한 뒤 「회신 없음」으로 표시해 주세요. 이 화면은 별도 알림을 보내지 않으므로 수시로 확인해 주세요. 연락처와 이메일은 표시하지 않습니다.</p></div>`;
 };
 
-V.soon = () => `<h1>${esc(SOON[st.tab])}</h1><p class="mut">1월 초에 열립니다.</p>`;
+V.soon = () => `<h1>${esc(SOON[st.tab])}</h1><p class="mut">준비 중인 메뉴입니다. 오리엔테이션 전에 열 예정입니다.</p>`;
 
 function side() {
   const u = st.user, tabs = [['sess', '내 세션'], ['act', '활동 기록'], ...Object.entries(SOON)];
-  if (u.lead) tabs.splice(1, 0, ['grp', '우리 그룹']);
+  if (u.lead) tabs.splice(1, 0, ['grp', '그룹 진행 현황']);
   const cur = st.tab === 'session' ? 'sess' : st.tab, T = TODAY();
-  document.getElementById('side').innerHTML = `<div class="nv">${tabs.map(([k, t]) => `<button data-act="tab" data-v="${k}" ${cur === k ? 'aria-current="page"' : ''}${SOON[k] ? ' class="soon" title="1월 초에 열립니다"' : ''}>${t}</button>`).join('')}</div>
+  document.getElementById('side').innerHTML = `<div class="nv">${tabs.map(([k, t]) => `<button data-act="tab" data-v="${k}" ${cur === k ? 'aria-current="page"' : ''}${SOON[k] ? ' class="soon" title="준비 중"' : ''}>${t}</button>`).join('')}</div>
    ${mine().length ? `<h6>담당 세션</h6><div class="ss">${mine().map(s => { const n = nextDue(s); return `<button data-act="open" data-sid="${esc(s.id)}" aria-current="${st.tab === 'session' && st.sel === s.id}"><b>${esc(s.id)}</b><span class="${n && n.dt < T ? 'late' : ''}">${n ? fmt(n.dt) : ''}</span></button>`; }).join('')}</div>` : ''}`;
   const a = st.act?.now || {}, c = document.getElementById('actSt');
   c.textContent = a.ended ? '오늘 활동 기록 완료' : a.started ? `활동 중 ${a.started}~` : '활동 시작 전';
@@ -489,7 +516,7 @@ function render() {
   document.getElementById('whoName').innerHTML = `<b>${esc(st.user.name)}</b> ${esc(roleText(st.user))}`;
   side();
   const app = document.getElementById('app');
-  if (st.loading && !st.home) { app.innerHTML = '<p class="mut">불러오는 중…</p>'; return; }
+  if (st.loading && !st.home) { app.innerHTML = '<p class="mut">불러오는 중입니다…</p>'; return; }
   app.innerHTML = st.tab === 'session' ? V.session() : SOON[st.tab] ? V.soon() : (V[st.tab] || V.sess)();
 }
 
@@ -505,7 +532,7 @@ async function sendCode(again) {
   st.busy.send = true; say(''); render();
   try {
     await api('requestCode', { sid: st.sid });
-    st.step = 2; if (again) toast('코드를 다시 보냈습니다.');
+    st.step = 2; if (again) toast('인증 코드를 재발송했습니다.');
   } catch (err) { say(err.message, err.code === 'locked' ? 'r' : 'w'); }
   delete st.busy.send; render();
   if (st.step === 2) document.getElementById('lCode')?.focus();
@@ -517,42 +544,56 @@ document.addEventListener('submit', e => {
   const k = f.dataset.form;
   if (k === 'send') {
     st.sid = val('lId').replace(/\D/g, '');
-    if (!/^\d{8,10}$/.test(st.sid)) { say('학번 숫자를 정확히 넣어 주세요.'); render(); return; }
+    if (!/^\d{10}$/.test(st.sid)) { say('학번 10자리를 숫자로 입력해 주세요.'); render(); return; }
     sendCode(false);
     return;
   }
   if (k === 'verify') {
     const code = val('lCode').replace(/\D/g, '');
-    if (code.length !== 6) { say('6자리 숫자를 넣어 주세요.'); render(); return; }
+    if (code.length !== 6) { say('인증 코드 6자리를 입력해 주세요.'); render(); return; }
     st.busy.verify = true; say(''); render();
     api('verifyCode', { sid: st.sid, code }).then(j => {
       const last = store.get('sid');
       if (last && last !== st.sid) store.clearAll(); // 다른 학번이 쓰던 초안은 보여 주기 전에 지움
       st.token = j.token; st.user = j.user; st.step = 1; say('');
       store.set('auth', { token: j.token, exp: j.exp, sid: st.sid }); store.set('sid', st.sid);
-      goTab('sess'); loadAll(); toast('로그인했습니다. 12시간 동안 유지됩니다.');
+      goTab('sess'); loadAll(); toast('로그인되었습니다. 로그인 상태는 12시간 유지됩니다.');
     }).catch(err => { say(err.message, err.code === 'locked' ? 'r' : 'w'); }).finally(() => { delete st.busy.verify; render(); });
     return;
   }
   if (k === 'mode') {
     const s = findS(st.sel); if (!s) return;
     const mode = val('pMode'), comp = val('pComp');
-    busy('mode', async () => { await api('setMode', { sid: s.id, mode, comp }); s.mode = mode; s.comp = comp; toast('진행 방식을 저장했습니다.'); });
+    busy('mode', async () => { await api('setMode', { sid: s.id, mode, comp }); s.mode = mode; s.comp = comp; toast('진행 방식이 저장되었습니다.'); });
     return;
   }
   if (k === 'actEnd') {
     const work = val('aWork'), link = val('aLink');
-    if (!work) { toast('오늘 한 일을 적어 주세요.'); return; }
-    if (link && !/^https:\/\//.test(link)) { toast('산출물 링크는 https://로 시작하는 주소만 넣을 수 있습니다.'); return; }
+    if (!work) { toast('오늘의 활동 내용을 입력해 주세요.'); return; }
+    if (link && !/^https:\/\//.test(link)) { toast('산출물 링크는 https://로 시작하는 주소만 입력할 수 있습니다.'); return; }
     const r = rid();
-    busy('actEnd', async () => { await api('actEnd', { work, link, rid: r }); store.set('draft_work', ''); store.set('draft_link', ''); st.act = await api('activity'); toast('활동 마침을 기록했습니다.'); });
+    busy('actEnd', async () => { await api('actEnd', { work, link, rid: r }); store.set('draft_work', ''); store.set('draft_link', ''); st.act = await api('activity'); toast('활동 종료가 기록되었습니다.'); });
     return;
   }
   if (k === 'chg') {
-    const day = val('cDay'), what = val('cWhat');
-    if (!day) { toast('바꾸는 날을 골라 주세요.'); return; }
-    const r = rid();
-    busy('chg', async () => { const j = await api('requestChange', { day, what, rid: r }); st.act.changes = j.changes; st.chgOpen = false; toast('일정 변경을 신청했습니다. 행정팀 승인 후 반영됩니다.'); });
+    keepChg();
+    const t = st.chgType || 'move', off = val('cOff'), add = val('cAdd'), slot = val('cSlot') || '종일';
+    if ((t !== 'add' && !off) || (t !== 'off' && !add)) { toast('날짜를 선택해 주세요.'); return; }
+    if (t === 'move' && off === add) { toast('취소할 날짜와 대신 활동할 날짜가 같습니다. 다시 선택해 주세요.'); return; }
+    const reqs = [];
+    if (t !== 'add') reqs.push({ day: off, what: `쉼(${slot})`, rid: rid() });
+    if (t !== 'off') reqs.push({ day: add, what: `추가(${slot})`, rid: rid() });
+    busy('chg', async () => {
+      let done = 0;
+      try {
+        for (const q of reqs) { const j = await api('requestChange', q); st.act.changes = j.changes; done++; }
+      } catch (err) {
+        if (done) throw new Error(`활동 취소는 접수되었지만 활동 추가는 접수되지 않았습니다. 활동 추가만 다시 신청해 주세요. (${err.message})`);
+        throw err;
+      }
+      st.chgOpen = false; st.chgDraft = null; st.chgType = 'move';
+      toast(reqs.length > 1 ? '일정 변경이 신청되었습니다(활동 취소 1건, 활동 추가 1건). 행정팀 승인 후 반영됩니다.' : '일정 변경이 신청되었습니다. 행정팀 승인 후 반영됩니다.');
+    });
   }
 });
 
@@ -563,12 +604,13 @@ document.addEventListener('input', e => {
 });
 
 document.addEventListener('change', e => {
+  if (e.target.name === 'chgType') { keepChg(); st.chgType = e.target.value; render(); return; }
   const sel = e.target.closest('select[data-stage]'); if (!sel) return;
   const s = findS(st.sel), g = sel.dataset.stage, v = sel.value, old = s.st[g];
   if (v === old) return;
   const r = rid();
   busy('stg:' + g, async () => {
-    try { const j = await api('setStage', { sid: s.id, stage: g, status: v, rid: r }); Object.assign(s, j.session); toast(`${g}: ${v}로 바꿨습니다.`); }
+    try { const j = await api('setStage', { sid: s.id, stage: g, status: v, rid: r }); Object.assign(s, j.session); toast(`${SL(g)} 상태가 「${v}」(으)로 변경되었습니다.`); }
     catch (err) { s.st[g] = old; throw err; }
   });
 });
@@ -581,7 +623,7 @@ document.addEventListener('click', e => {
   if (a === 'resend') { sendCode(true); return; }
   if (a === 'logout') {
     const t = st.token; api('logout', { token: t }).catch(() => {});
-    endSession('로그아웃했습니다. 이 브라우저에 남은 작성 중인 초안도 지웠습니다.'); return;
+    endSession('로그아웃되었습니다. 브라우저에 임시 저장된 초안도 삭제되었습니다.'); return;
   }
   if (a === 'tab') { goTab(b.dataset.v); return; }
   if (a === 'open') { goTab('session', { sel: b.dataset.sid }); return; }
@@ -591,16 +633,16 @@ document.addEventListener('click', e => {
     else goTab(t);
     return;
   }
-  if (a === 'actStart') { const r = rid(); busy('actStart', async () => { const j = await api('actStart', { rid: r }); st.act = await api('activity'); toast(`활동 시작을 기록했습니다(${j.at}).`); }); return; }
-  if (a === 'chgOpen') { st.chgOpen = !st.chgOpen; render(); return; }
+  if (a === 'actStart') { const r = rid(); busy('actStart', async () => { const j = await api('actStart', { rid: r }); st.act = await api('activity'); toast(`활동 시작이 기록되었습니다(${j.at}).`); }); return; }
+  if (a === 'chgOpen') { st.chgOpen = !st.chgOpen; st.chgDraft = null; st.chgType = 'move'; render(); return; }
   if (a === 'noreply') {
     const id = b.dataset.sid, g = b.dataset.g;
-    if (!confirm(`${id} ${g}을(를) 「회신 없음」으로 표시할까요? 오소연 교수님께 전달한 뒤에 눌러 주세요.`)) return;
+    if (!confirm(`${id} ${SL(g)} 단계를 「회신 없음」으로 표시할까요? 오소연 교수님께 전달한 뒤 표시해 주세요.`)) return;
     const r = rid();
     busy('nr:' + id, async () => {
       const j = await api('setStage', { sid: id, stage: g, status: NO_REPLY, rid: r });
       const x = (st.home.group || []).find(s => s.id === id); if (x) Object.assign(x, { st: j.session.st, next: j.session.next, since: j.session.since });
-      toast(`${id} ${g}: 회신 없음으로 표시했습니다.`);
+      toast(`${id} ${SL(g)} 단계가 「회신 없음」으로 표시되었습니다.`);
     });
   }
 });
