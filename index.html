@@ -238,7 +238,7 @@ const CONFIG = {
   keyDates: [['오리엔테이션', '1. 14.(목)'], ['합동 리허설', '3. 10.(수)', '시간 추후 안내'], ['포럼', '3. 11.–12.'], ['활동 종료', '3. 31.(수)']],
 };
 // 1월 초에 열 메뉴(서버 기능을 만든 뒤 true로 바꿈)
-const SOON = { help: '작업 도우미', rev: '산출물 검토', lib: '자료실' };
+const SOON = { rev: '산출물 검토', lib: '자료실' };
 
 const DESC = {
   '첫 인사': '기획 교수님께 첫 인사 메일 발송(오리엔테이션 안내에 따라 검토 없이 발송)', '세션명': '세션명 가안을 기획 교수님께 확인', 'CN': 'Concept Note 작성 및 기획 교수님 검토',
@@ -314,7 +314,7 @@ async function api(action, data) {
 }
 function endSession(msg) {
   store.clearAll();
-  Object.assign(st, { token: '', user: null, step: 1, home: null, act: null, tab: 'sess', sel: null, spk: {}, spkForm: null });
+  Object.assign(st, { token: '', user: null, step: 1, home: null, act: null, tab: 'sess', sel: null, spk: {}, spkForm: null, cnList: null });
   render();
   if (msg) toast(msg);
 }
@@ -440,7 +440,8 @@ V.session = () => {
     const busy = st.busy['stg:' + g];
     const auto = g === SPK_STAGE && v !== '완료'; // 연사 정보는 폼 제출로만 완료
     const opts = STATUS().map(x => `<option ${x === v ? 'selected' : ''} ${(x === NO_REPLY && !lead && v !== NO_REPLY) || (auto && x === '완료') ? 'disabled' : ''}>${esc(x)}${auto && x === '완료' ? '(자동)' : ''}</option>`).join('');
-    const extra = g === 'CN' && s.cnDoc ? `<div class="small" style="margin-top:4px"><a href="${esc(s.cnDoc)}" target="_blank" rel="noopener">행정팀 CN 초안 열기</a> <span class="faint">· 이 초안을 이어서 마무리합니다</span></div>`
+    const extra = g === 'CN' ? `<div class="small" style="margin-top:4px"><a href="cn.html?s=${encodeURIComponent(s.id)}&m=cn">Concept Note 쓰기</a>${s.cnDoc ? ` · <a href="${esc(s.cnDoc)}" target="_blank" rel="noopener">행정팀 CN 초안 열기</a> <span class="faint">· 이 초안을 이어받아 마무리합니다</span>` : ''}</div>`
+      : g === '세션 가이드' ? `<div class="small" style="margin-top:4px"><a href="cn.html?s=${encodeURIComponent(s.id)}&m=guide">세션 가이드 만들기</a> <span class="faint">· 연사별 안내문 PDF</span></div>`
       : g === SPK_STAGE && s.spk && s.spk.n ? `<div class="small" style="margin-top:4px">연사 정보 폼 제출 <b class="${s.spk.done === s.spk.n ? 't-grn' : ''}">${s.spk.done}/${s.spk.n}</b> <span class="faint">· 모두 제출하면 자동 완료</span></div>` : '';
     return `<tr id="stg-${STAGES().indexOf(g)}" class="${st.focus === g ? 'focus' : ''}"><td><b style="font-weight:600">${esc(SL(g))}</b><div class="small mut">${esc(DESC[g] || '')}</div>${extra}</td>
      <td><select class="st ${SCLS[v] || ''}" data-stage="${esc(g)}" aria-label="${esc(SL(g))} 상태" ${busy ? 'disabled' : ''}>${opts}</select>${busy ? ' <span class="small faint">저장 중…</span>' : ''}</td>
@@ -566,10 +567,24 @@ V.grp = () => {
   <p class="note">「그룹 팀장 화면에 표시됨」 업무는 오소연 교수님께 전달한 뒤 「회신 없음」으로 표시해 주세요. 이 화면은 별도 알림을 보내지 않으므로 수시로 확인해 주세요. 연락처와 이메일은 표시하지 않습니다.</p></div>`;
 };
 
+V.help = () => {
+  const l = st.cnList, d = DATES('CN');
+  const rows = (l || []).map(x => `<tr><td><b>${esc(x.id)}</b><div class="small mut">${esc(x.title)}</div></td>
+    <td><span class="${SCLS[x.cn] || ''} small">${esc(x.cn || '시작 전')}</span></td>
+    <td class="small">${x.at ? esc(new Date(x.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })) : '<span class="faint">작성 전</span>'}${x.cnDoc ? `<div><a href="${esc(x.cnDoc)}" target="_blank" rel="noopener">행정팀 CN 초안</a></div>` : ''}</td>
+    <td class="nowrap"><a class="btn pri" href="cn.html?s=${encodeURIComponent(x.id)}&m=cn">${x.at ? 'CN 이어서 쓰기' : 'CN 작성하기'}</a> <a class="btn" href="cn.html?s=${encodeURIComponent(x.id)}&m=guide">세션 가이드</a></td></tr>`).join('');
+  return `<h1>작업 도우미</h1><div class="meta">양식에 맞춰 작성하면 미리보기와 자동 점검이 함께 표시됩니다. 입력 내용은 포털에 자동 저장되어 다른 컴퓨터에서도 이어서 쓸 수 있습니다.</div>
+   <div class="sec"><div class="sech"><h2>Concept Note · 세션 가이드</h2><span class="r small faint">CN ${d.due ? `마감 ${fmt(d.due)}` : ''}${d.reply ? ` · 회신 기한 ${fmt(d.reply)}` : ''}</span></div>
+    ${!l ? '<p class="mut">불러오는 중입니다…</p>' : l.length ? `<div class="scroll"><table class="stack"><thead><tr><th>세션</th><th style="width:110px">단계 상태</th><th style="width:170px">마지막 저장</th><th style="width:250px"></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="mut">아직 배정된 세션이 없습니다. 세션은 오리엔테이션에서 배정합니다.</p>'}
+    <p class="note">세션 정보와 포털 「연사」에 등록한 연사가 미리 채워집니다. 한 세션의 세션 정보·연사·Concept Note·세션 가이드는 한 화면에서 이어져, 한 번 입력한 내용이 양쪽에 함께 들어갑니다.</p>
+    <ul class="small mut" style="margin:6px 0 0 18px;line-height:1.7"><li>Concept Note: 다 쓰면 Word로 내려받아 구글 문서로 열고, 기획 교수님 검토를 거쳐 「산출물 검토」에서 검토를 요청합니다. 행정팀 CN 초안이 있는 세션은 그 초안을 이어받아 마무리합니다.</li>
+    <li>세션 가이드: 연사를 고르면 역할(좌장·패널)·참석 방식·안내 언어에 맞는 안내문이 만들어집니다. PDF로 저장해 연사에게 보냅니다.</li></ul></div>`;
+};
+
 V.soon = () => `<h1>${esc(SOON[st.tab])}</h1><p class="mut">준비 중인 메뉴입니다.</p>`;
 
 function side() {
-  const u = st.user, tabs = [['sess', '내 세션'], ['act', '활동 기록'], ...Object.entries(SOON)];
+  const u = st.user, tabs = [['sess', '내 세션'], ['act', '활동 기록'], ['help', '작업 도우미'], ...Object.entries(SOON)];
   if (u.lead) tabs.splice(1, 0, ['grp', '그룹 진행 현황']);
   const cur = st.tab === 'session' ? 'sess' : st.tab, T = TODAY();
   document.getElementById('side').innerHTML = `<div class="nv">${tabs.map(([k, t]) => `<button data-act="tab" data-v="${k}" ${cur === k ? 'aria-current="page"' : ''}${SOON[k] ? ' class="soon" title="준비 중"' : ''}>${t}</button>`).join('')}</div>
@@ -592,7 +607,8 @@ function render() {
 }
 
 let tt; function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => (t.hidden = true), 4200); }
-const goTab = (t, extra) => { Object.assign(st, { tab: t, chgOpen: false, focus: null, spkForm: null }, extra || {}); render(); window.scrollTo(0, 0); if (t === 'act') refreshAct(); if (t === 'session' && st.sel) loadSpk(st.sel); };
+const goTab = (t, extra) => { Object.assign(st, { tab: t, chgOpen: false, focus: null, spkForm: null }, extra || {}); render(); window.scrollTo(0, 0); if (t === 'act') refreshAct(); if (t === 'session' && st.sel) loadSpk(st.sel); if (t === 'help') loadCn(); };
+async function loadCn() { try { st.cnList = (await api('cnList')).list; } catch (e) { if (st.user) toast(e.message); st.cnList = st.cnList || []; } if (st.tab === 'help') render(); }
 async function refreshAct() { try { st.act = await api('activity'); render(); } catch (e) { if (st.user) toast(e.message); } }
 const busy = async (k, fn) => { if (st.busy[k]) return; st.busy[k] = true; render(); try { await fn(); } catch (e) { toast(e.message); } finally { delete st.busy[k]; render(); } };
 const say = (m, c) => { st.msg = m ? `<div class="msg ${c || 'w'}">${esc(m)}</div>` : ''; };
@@ -627,7 +643,7 @@ document.addEventListener('submit', e => {
       const last = store.get('sid');
       if (last && last !== st.sid) store.clearAll(); // 다른 학번이 쓰던 초안은 보여 주기 전에 지움
       st.token = j.token; st.user = j.user; st.step = 1; say('');
-      store.set('auth', { token: j.token, exp: j.exp, sid: st.sid }); store.set('sid', st.sid);
+      store.set('auth', { token: j.token, exp: j.exp, sid: st.sid }); store.set('sid', st.sid); store.set('api', API_URL);
       goTab('sess'); loadAll(); toast('로그인되었습니다. 로그인 상태는 12시간 유지됩니다.');
     }).catch(err => { say(err.message, err.code === 'locked' ? 'r' : 'w'); }).finally(() => { delete st.busy.verify; render(); });
     return;
@@ -758,6 +774,7 @@ document.addEventListener('click', e => {
 
 // ───────── 시작 ─────────
 (async function start() {
+  if (API_URL) store.set('api', API_URL); // 작업 도우미(cn.html)가 같은 서버 주소를 씀
   const au = store.get('auth');
   if (au && au.token && au.exp > Date.now()) {
     st.token = au.token; st.sid = au.sid || '';
@@ -765,7 +782,4 @@ document.addEventListener('click', e => {
   }
   render();
 })();
-
-</script>
-</body>
-</html>
+</script></body></html>
