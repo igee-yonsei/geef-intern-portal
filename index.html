@@ -196,7 +196,7 @@ details summary{cursor:pointer;color:var(--link);font-size:13px;margin-top:6px}
 .lg-form label{font-size:.875em;font-weight:600;margin:0 0 .5em;display:block;color:var(--ink)}
 .lg-form input{width:100%;height:3.25em;border:1px solid var(--line2);border-radius:4px;padding:0 .9em;font-size:1.0625em;background:#fff}
 .lg-form input:focus{outline:2px solid var(--yb);outline-offset:-1px;border-color:var(--yb)}
-.lg-form input.code{letter-spacing:.45em;font-size:1.375em;max-width:11em}
+.lg-form input.code{letter-spacing:.45em;font-size:1.375em;height:2.4em;text-align:center;text-indent:.45em}
 .lg-btn{width:100%;height:3.25em;border:0;border-radius:4px;background:var(--yb);color:#fff;font-size:1em;font-weight:700;margin-top:1em}
 .lg-btn:disabled{opacity:.6}
 .lg-help{font-size:.8125em;color:var(--faint);margin:.75em 0 0;line-height:1.6}
@@ -272,13 +272,20 @@ const iso = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '
 const rid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2));
 const val = id => (document.getElementById(id)?.value || '').trim();
 
-// 브라우저 저장: 로그인 정보와 작성 중인 초안만. 로그아웃하면 모두 지움
+// 브라우저 저장: 로그인 정보와 작성 중인 초안. 로그아웃해도 초안은 남기고(제출하면 지움), 다른 학번이 로그인하면 지움
 const PRE = 'geef27_';
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(PRE + k)); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(PRE + k, JSON.stringify(v)); } catch (e) { /* 저장 못 해도 진행 */ } },
+  del(k) { try { localStorage.removeItem(PRE + k); } catch (e) { /* */ } },
   clearAll() { try { Object.keys(localStorage).filter(k => k.startsWith(PRE)).forEach(k => localStorage.removeItem(k)); } catch (e) { /* */ } },
 };
+// 자동 로그아웃: 포털·작업 도우미(cn.html) 어느 쪽이든 마지막으로 쓴 시각(geef27_seen)에서 1시간
+const IDLE_MS = 60 * 6e4;
+let seenAt = 0;
+function touch() { const n = Date.now(); if (n - seenAt > 3e4) { seenAt = n; store.set('seen', n); } }
+const idleOver = () => { const s = +store.get('seen') || 0; return s > 0 && Date.now() - s > IDLE_MS; };
+const IDLE_MSG = '1시간 동안 사용하지 않아 자동으로 로그아웃되었습니다. 작성 중이던 내용은 이 브라우저에 남아 있습니다.';
 
 // ───────── 상태 ─────────
 const st = {
@@ -313,7 +320,7 @@ async function api(action, data) {
   return j;
 }
 function endSession(msg) {
-  store.clearAll();
+  store.del('auth'); // 초안과 마지막 학번(sid)은 남김. 다른 학번이 로그인하면 그때 초안을 지움
   Object.assign(st, { token: '', user: null, step: 1, home: null, act: null, tab: 'sess', sel: null, spk: {}, spkForm: null, cnList: null });
   render();
   if (msg) toast(msg);
@@ -396,7 +403,7 @@ function login() {
     ? `<form data-form="send"><h1>인턴 포털 로그인</h1><p class="lg-lead">학번을 입력하면 등록된 학교 이메일로 6자리 인증 코드가 발송됩니다.</p>
       <label for="lId">학번</label><input id="lId" type="text" inputmode="numeric" autocomplete="username" value="${esc(st.sid)}" maxlength="10" placeholder="10자리 숫자">
       ${st.msg}<button class="lg-btn" ${st.busy.send ? 'disabled' : ''}>${st.busy.send ? '발송 중…' : '인증 코드 받기'}</button>
-      <p class="lg-help">인증 코드는 10분간 유효하며, 로그인 상태는 12시간 유지됩니다.</p></form>`
+      <p class="lg-help">인증 코드는 10분간 유효하며, 1시간 동안 사용하지 않으면 자동으로 로그아웃됩니다.</p></form>`
     : `<form data-form="verify"><h1>인증 코드 입력</h1><p class="lg-lead">등록된 학번이면 학교 이메일로 6자리 인증 코드가 발송되었습니다. 메일이 보이지 않으면 스팸메일함을 확인해 주세요.</p>
       <label for="lCode">인증 코드</label><input id="lCode" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
       ${st.msg}<button class="lg-btn" ${st.busy.verify ? 'disabled' : ''}>${st.busy.verify ? '확인 중…' : '로그인'}</button>
@@ -407,7 +414,7 @@ function login() {
    <div class="lg-main"><section class="lg-intro">${CONFIG.kv ? `<div class="lg-kv" ${kvStyle()} role="img" aria-label="GEEF 2027 키 비주얼"></div>` : ''}
     <div class="lg-eye">${esc(CONFIG.edition)}</div><h2>${esc(CONFIG.name)}</h2><p class="lg-when">${esc(CONFIG.dates)} · ${esc(CONFIG.venueKo)}</p>
     <dl class="lg-dates">${CONFIG.keyDates.map(([k, v, n]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd>${n ? `<dd class="lg-dn">${esc(n)}</dd>` : ''}</div>`).join('')}</dl></section>
-   <section class="lg-form">${form}<div class="lg-side">GEEF 2027 인턴 전용 포털입니다. 공용 PC 이용 시 반드시 로그아웃해 주세요. 로그아웃 시 브라우저에 임시 저장된 초안이 삭제됩니다.</div></section></div>
+   <section class="lg-form">${form}<div class="lg-side">GEEF 2027 인턴 전용 포털입니다. 공용 PC에서는 사용 후 반드시 로그아웃해 주세요.</div></section></div>
    <div class="lg-bot"><span>${esc(CONFIG.org)}</span><span>${esc(CONFIG.contact)}</span></div>
   </div></div>`;
 }
@@ -643,8 +650,8 @@ document.addEventListener('submit', e => {
       const last = store.get('sid');
       if (last && last !== st.sid) store.clearAll(); // 다른 학번이 쓰던 초안은 보여 주기 전에 지움
       st.token = j.token; st.user = j.user; st.step = 1; say('');
-      store.set('auth', { token: j.token, exp: j.exp, sid: st.sid }); store.set('sid', st.sid); store.set('api', API_URL);
-      goTab('sess'); loadAll(); toast('로그인되었습니다. 로그인 상태는 12시간 유지됩니다.');
+      store.set('auth', { token: j.token, exp: j.exp, sid: st.sid }); store.set('sid', st.sid); store.set('api', API_URL); seenAt = 0; touch();
+      goTab('sess'); loadAll(); toast('로그인되었습니다. 1시간 동안 사용하지 않으면 자동으로 로그아웃됩니다.');
     }).catch(err => { say(err.message, err.code === 'locked' ? 'r' : 'w'); }).finally(() => { delete st.busy.verify; render(); });
     return;
   }
@@ -741,7 +748,7 @@ document.addEventListener('click', e => {
   if (a === 'resend') { sendCode(true); return; }
   if (a === 'logout') {
     const t = st.token; api('logout', { token: t }).catch(() => {});
-    endSession('로그아웃되었습니다. 브라우저에 임시 저장된 초안도 삭제되었습니다.'); return;
+    endSession('로그아웃되었습니다.'); return;
   }
   if (a === 'tab') { goTab(b.dataset.v); return; }
   if (a === 'open') { goTab('session', { sel: b.dataset.sid }); return; }
@@ -772,14 +779,31 @@ document.addEventListener('click', e => {
   }
 });
 
+// ───────── 자동 로그아웃 ─────────
+['pointerdown', 'keydown', 'input', 'wheel', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { if (st.token) touch(); }, { passive: true, capture: true }));
+setInterval(() => {
+  if (!st.token || !idleOver()) return;
+  const t = st.token; api('logout', { token: t }).catch(() => {});
+  endSession(IDLE_MSG);
+}, 6e4);
+window.addEventListener('storage', e => { // 다른 창(작업 도우미)에서 로그아웃되면 이 창도 로그인 화면으로
+  if (e.key === PRE + 'auth' && !e.newValue && st.token) endSession(IDLE_MSG);
+});
+
 // ───────── 시작 ─────────
 (async function start() {
   if (API_URL) store.set('api', API_URL); // 작업 도우미(cn.html)가 같은 서버 주소를 씀
   const au = store.get('auth');
+  if (au && au.token && idleOver()) { // 창을 닫아 둔 채 1시간이 지났으면 다시 로그인
+    fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'logout', token: au.token }) }).catch(() => {});
+    store.del('auth'); render(); toast(IDLE_MSG); return;
+  }
   if (au && au.token && au.exp > Date.now()) {
+    touch();
     st.token = au.token; st.sid = au.sid || '';
     try { const j = await api('me'); st.user = j.user; render(); loadAll(); return; } catch (e) { /* 만료 등 → 로그인 화면 */ }
   }
   render();
 })();
+
 </script></body></html>
