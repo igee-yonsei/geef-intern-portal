@@ -404,7 +404,7 @@ function login() {
       <label for="lId">학번</label><input id="lId" type="text" inputmode="numeric" autocomplete="username" value="${esc(st.sid)}" maxlength="10" placeholder="10자리 숫자">
       ${st.msg}<button class="lg-btn" ${st.busy.send ? 'disabled' : ''}>${st.busy.send ? '발송 중…' : '인증 코드 받기'}</button>
       <p class="lg-help">인증 코드는 10분간 유효하며, 1시간 동안 사용하지 않으면 자동으로 로그아웃됩니다.</p></form>`
-    : `<form data-form="verify"><h1>인증 코드 입력</h1><p class="lg-lead">등록된 학번이면 학교 이메일로 6자리 인증 코드가 발송되었습니다. 메일이 보이지 않으면 스팸메일함을 확인해 주세요.</p>
+    : `<form data-form="verify"><h1>인증 코드 입력</h1><p class="lg-lead">${st.sentTo ? `<b>${esc(st.sentTo)}</b>로 6자리 인증 코드를 보냈습니다.` : '학교 이메일로 6자리 인증 코드를 보냈습니다.'} 메일이 보이지 않으면 스팸메일함을 확인해 주세요.</p>
       <label for="lCode">인증 코드</label><input id="lCode" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
       ${st.msg}<button class="lg-btn" ${st.busy.verify ? 'disabled' : ''}>${st.busy.verify ? '확인 중…' : '로그인'}</button>
       <div class="lg-links"><button type="button" class="link" data-act="back">학번 다시 입력</button><button type="button" class="link" data-act="resend">인증 코드 재발송</button></div>
@@ -625,7 +625,8 @@ async function sendCode(again) {
   if (st.busy.send) return;
   st.busy.send = true; say(''); render();
   try {
-    await api('requestCode', { sid: st.sid });
+    const r = await api('requestCode', { sid: st.sid });
+    st.sentTo = (r && r.masked) || '';
     st.step = 2; if (again) toast('인증 코드를 재발송했습니다.');
   } catch (err) { say(err.message, err.code === 'locked' ? 'r' : 'w'); }
   delete st.busy.send; render();
