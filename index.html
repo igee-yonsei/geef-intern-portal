@@ -135,8 +135,8 @@ select.st.s-done{color:var(--grn)}select.st.s-doing{color:var(--blu)}select.st.s
 .spkt td{padding:0!important;padding-inline-start:0!important}
 .spkt td::before{float:none!important;width:auto!important;margin:0 5px 0 0!important;display:inline!important}
 .spkt td:nth-child(2){flex-basis:100%;order:-2}
-.spkt td:nth-child(9){order:1;margin-left:auto}
-.spkt td:nth-child(1)::before,.spkt td:nth-child(2)::before,.spkt td:nth-child(3)::before,.spkt td:nth-child(9)::before{display:none!important}
+.spkt td:nth-child(8){order:1;margin-left:auto}
+.spkt td:nth-child(1)::before,.spkt td:nth-child(2)::before,.spkt td:nth-child(3)::before,.spkt td:nth-child(8)::before{display:none!important}
 .spkt td:nth-child(1),.spkt td:nth-child(3){color:var(--mut)}
 .spkt td:nth-child(4){flex-basis:100%}
 }
@@ -215,6 +215,11 @@ aside .nv button.soon{color:var(--faint)}
 .ctr{text-align:center}.nowrap{white-space:nowrap}
 .cons{font-size:12.5px;margin-top:2px;font-variant-numeric:tabular-nums}.cons span{margin-right:5px;cursor:help}
 .spkt td{vertical-align:top}.spkt input[type=checkbox]{width:18px;height:18px;margin:2px 0 0}
+.spkt .ph{display:block;width:52px;height:52px;object-fit:cover;border:1px solid var(--line2);background:var(--soft);margin-bottom:3px}
+.pf{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}label.link:focus-within{outline:2px solid var(--yb);outline-offset:2px}
+.ckl{list-style:none;padding:0;margin:4px 0}.ckl label{display:flex;gap:8px;align-items:flex-start;color:var(--ink);font-size:14px;margin:0;padding:4px 0}.ckl input{margin-top:3px;flex:none}
+.tpl{position:relative;border:1px solid var(--line2);background:var(--soft);margin:8px 0 14px}.tpl pre{margin:0;padding:44px 14px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:13.5px;line-height:1.65}.tpl .btn{position:absolute;top:8px;right:8px}
+.doc h2{font-size:19px;margin:0 0 4px}.doc .upd{color:var(--faint);font-size:13px;margin:0 0 8px}.doc ol{padding-left:20px;margin:4px 0}.doc li{margin:3px 0}.doc p{margin:6px 0}.revt .ra .btn{margin-bottom:6px}
 tr.formrow>td{background:#f7f8fa;padding:0}@media(max-width:640px){.stack tr.formrow td{padding-inline-start:0!important}.stack tr.formrow td::before{display:none}.spkt td.ctr{text-align:start}}tr.formrow .panel{margin:0;border:0}
 details summary{cursor:pointer;color:var(--mut,#4b5563)}
 .chgtype label{display:inline-flex;align-items:center;gap:6px;font-size:14px;margin:0;font-weight:400;min-height:32px}
@@ -237,8 +242,7 @@ const CONFIG = {
   org: '연세대학교 글로벌사회공헌원', contact: '문의 igee@yonsei.ac.kr · 02-2123-4423',
   keyDates: [['오리엔테이션', '1. 14.(목)'], ['합동 리허설', '3. 10.(수)', '시간 추후 안내'], ['포럼', '3. 11.–12.'], ['활동 종료', '3. 31.(수)']],
 };
-// 1월 초에 열 메뉴(서버 기능을 만든 뒤 true로 바꿈)
-const SOON = { rev: '산출물 검토', lib: '자료실' };
+const SOON = {}; // 준비 중인 메뉴(있으면 { 키: '이름' })
 
 const DESC = {
   '첫 인사': '기획 교수님께 첫 인사 메일 발송(오리엔테이션 안내에 따라 검토 없이 발송)', '세션명': '세션명 가안을 기획 교수님께 확인', 'CN': 'Concept Note 작성 및 기획 교수님 검토',
@@ -291,7 +295,7 @@ const IDLE_MSG = '1시간 동안 사용하지 않아 자동으로 로그아웃�
 const st = {
   token: '', user: null, step: 1, sid: '', tab: 'sess', sel: null, home: null, act: null,
   loading: false, busy: {}, chgOpen: false, focus: null, msg: '',
-  spk: {}, spkForm: null, // 연사: 세션별 목록, 등록·수정·취소 양식(브라우저에 저장하지 않음)
+  spk: {}, spkForm: null, th: {}, rev: null, revForm: null, lib: null, libSel: '', // 연사: 세션별 목록, 등록·수정·취소 양식(브라우저에 저장하지 않음)
 };
 const TODAY = () => pd(st.home?.today) || new Date(new Date().setHours(0, 0, 0, 0));
 const DATES = g => ({ due: pd(st.home?.dates?.[g]?.due), reply: pd(st.home?.dates?.[g]?.reply) });
@@ -321,7 +325,7 @@ async function api(action, data) {
 }
 function endSession(msg) {
   store.del('auth'); // 초안과 마지막 학번(sid)은 남김. 다른 학번이 로그인하면 그때 초안을 지움
-  Object.assign(st, { token: '', user: null, step: 1, home: null, act: null, tab: 'sess', sel: null, spk: {}, spkForm: null, cnList: null });
+  Object.assign(st, { token: '', user: null, step: 1, home: null, act: null, tab: 'sess', sel: null, spk: {}, spkForm: null, cnList: null, th: {}, rev: null, revForm: null, lib: null, libSel: '' });
   render();
   if (msg) toast(msg);
 }
@@ -329,7 +333,7 @@ async function loadAll() {
   st.loading = true; render();
   try {
     const [h, a] = await Promise.all([api('home'), api('activity')]);
-    st.home = h; st.act = a;
+    st.home = h; st.act = a; loadRev(true);
   } catch (e) { if (st.token) toast(e.message); }
   st.loading = false; render();
 }
@@ -382,6 +386,10 @@ function todoItems() {
       else if (days(T, due) <= 7) out.push({ p: 4, c: 't-blu', k: '7일 이내', t: `${SL(g)} 마감 ${fmt(due)}`, sid: s.id, go });
     });
   });
+  revLatest().forEach(x => {
+    if (x.st === '수정 요청') out.push({ p: 1, c: 't-org', k: '수정 요청', t: `${tt0(x)} — ${x.memo || '문서 댓글을 확인해 주세요.'}`, sid: x.sid, go: ['rev'] });
+    else if (x.st === '승인 완료' && needPost(x)) out.push({ p: 3, c: 't-blu', k: '게시 기록', t: `${tt0(x)} 승인 완료 · 게시한 뒤 게시일과 링크를 기록해 주세요.`, sid: x.sid, go: ['rev'] });
+  });
   if (st.user?.lead) grpRows().forEach(r => { if (r.worst && r.worst.w.lvl === 2) out.push({ p: 1, c: 't-red', k: '그룹 진행 현황', t: `${r.who} · ${SL(r.worst.g)} — 오소연 교수님께 전달한 뒤 「회신 없음」으로 표시해 주세요.`, sid: r.id, go: ['grp'] }); });
   return out.sort((a, b) => a.p - b.p);
 }
@@ -433,7 +441,7 @@ V.sess = () => {
       <td class="small">${GROUPS().map(gr => { const d = doneN(s, gr); return `<div><span class="faint">${esc(gr.n.split(' ')[1] || gr.n)}</span> <span class="${d === gr.s.length ? 't-grn' : ''}">${d}/${gr.s.length}</span></div>`; }).join('')}</td></tr>`;
   }).join('');
   return `<div class="kv kvband" ${kvStyle()}><b>GEEF 2027 · ${esc(CONFIG.dates)}</b><span>${ev ? `행사까지 ${days(T, ev)}일 · ` : ''}${esc(CONFIG.venueKo)}</span></div><h1>내 세션</h1><div class="meta">${fmt(T)} · ${esc(u.name)} · ${esc(roleText(u))}${u.end ? ` · 활동 종료일 ${esc(u.end)}` : ''}</div>
-   <div class="sec"><div class="sech"><h2>처리할 업무</h2><span class="cnt">${it.length}건</span><span class="r small faint">마감 초과 → 회신 → 7일 이내 순</span></div>${todo}
+   <div class="sec"><div class="sech"><h2>처리할 업무</h2><span class="cnt">${it.length}건</span><span class="r small faint">마감 초과 → 회신·수정 요청 → 7일 이내 순</span></div>${todo}
    ${it.some(x => x.p === 4) ? '' : `<p class="note">7일 이내에 마감되는 업무가 없습니다.${up ? ` 다음 마감은 ${fmt(up.dt)} ${esc(up.what)}입니다.` : ''}</p>`}</div>
    <div class="sec"><div class="sech"><h2>담당 세션</h2><span class="cnt">${mine().length}개</span><span class="r small faint">마감일은 행정팀이 정한 일정에 따라 자동으로 표시됩니다</span></div>
    ${mine().length ? `<div class="scroll"><table class="sest"><thead><tr><th>세션</th><th style="width:150px">다음 마감일</th><th style="width:270px">회신 현황</th><th style="width:90px">진행 현황</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="mut">아직 배정된 세션이 없습니다. 세션은 오리엔테이션에서 배정합니다.</p>'}</div>`;
@@ -447,8 +455,8 @@ V.session = () => {
     const busy = st.busy['stg:' + g];
     const auto = g === SPK_STAGE && v !== '완료'; // 연사 정보는 폼 제출로만 완료
     const opts = STATUS().map(x => `<option ${x === v ? 'selected' : ''} ${(x === NO_REPLY && !lead && v !== NO_REPLY) || (auto && x === '완료') ? 'disabled' : ''}>${esc(x)}${auto && x === '완료' ? '(자동)' : ''}</option>`).join('');
-    const extra = g === 'CN' ? `<div class="small" style="margin-top:4px"><a href="cn.html?s=${encodeURIComponent(s.id)}&m=cn">Concept Note 쓰기</a>${s.cnDoc ? ` · <a href="${esc(s.cnDoc)}" target="_blank" rel="noopener">행정팀 CN 초안 열기</a> <span class="faint">· 이 초안을 이어받아 마무리합니다</span>` : ''}</div>`
-      : g === '세션 가이드' ? `<div class="small" style="margin-top:4px"><a href="cn.html?s=${encodeURIComponent(s.id)}&m=guide">세션 가이드 만들기</a> <span class="faint">· 연사별 안내문 PDF</span></div>`
+    const extra = g === 'CN' ? `<div class="small" style="margin-top:4px"><a href="cn.html?s=${encodeURIComponent(s.id)}&m=cn">Concept Note 쓰기</a>${s.cnDoc ? ` · <a href="${esc(s.cnDoc)}" target="_blank" rel="noopener">행정팀 CN 초안 열기</a> <span class="faint">· 이 초안을 이어받아 마무리합니다</span>` : ''}${revLink(s.id, 'Concept Note')}</div>`
+      : g === '세션 가이드' ? `<div class="small" style="margin-top:4px"><a href="cn.html?s=${encodeURIComponent(s.id)}&m=guide">세션 가이드 만들기</a> <span class="faint">· 연사별 안내문 PDF</span>${revLink(s.id, '세션 가이드')}</div>`
       : g === SPK_STAGE && s.spk && s.spk.n ? `<div class="small" style="margin-top:4px">연사 정보 폼 제출 <b class="${s.spk.done === s.spk.n ? 't-grn' : ''}">${s.spk.done}/${s.spk.n}</b> <span class="faint">· 모두 제출하면 자동 완료</span></div>` : '';
     return `<tr id="stg-${STAGES().indexOf(g)}" class="${st.focus === g ? 'focus' : ''}"><td><b style="font-weight:600">${esc(SL(g))}</b><div class="small mut">${esc(DESC[g] || '')}</div>${extra}</td>
      <td><select class="st ${SCLS[v] || ''}" data-stage="${esc(g)}" aria-label="${esc(SL(g))} 상태" ${busy ? 'disabled' : ''}>${opts}</select>${busy ? ' <span class="small faint">저장 중…</span>' : ''}</td>
@@ -464,13 +472,16 @@ V.session = () => {
    <div class="sec"><div class="sech"><h2>진행 방식</h2><span class="r small faint">세션 가이드 작성과 PCO 공유에 활용됩니다</span></div>
     <form data-form="mode"><div class="f2" style="max-width:640px"><div><label for="pMode">진행 방식</label><select id="pMode"><option value="" ${!s.mode ? 'selected' : ''}>선택</option><option ${s.mode === '발표식' ? 'selected' : ''}>발표식</option><option ${s.mode === '토론식' ? 'selected' : ''}>토론식</option></select></div><div><label for="pComp">인원 구성</label><input id="pComp" type="text" maxlength="200" value="${esc(s.comp)}" placeholder="예: 좌장 1, 패널 3 (온라인 1)"></div></div>
     <div style="margin-top:10px"><button class="btn" ${st.busy.mode ? 'disabled' : ''}>${st.busy.mode ? '저장 중…' : '저장'}</button></div></form></div>
-   ${spkSec(s)}`;
+   ${spkSec(s)}
+   ${chgUrlOf(s) ? `<div class="sec"><div class="sech"><h2>세션 정보 변경</h2><span class="r"><a class="btn" style="display:inline-block;line-height:22px;text-decoration:none;color:inherit" href="${esc(chgUrlOf(s))}" target="_blank" rel="noopener">변경 요청</a></span></div>
+    <p class="note">세션명·일시·회의장·담당 교수가 바뀌면 변경 요청 폼으로 알려 주세요. 행정팀이 확인한 뒤 반영합니다. 연사 등록·수정·취소는 위 연사 표에서 직접 합니다.</p></div>` : ''}`;
 };
 
 // ───────── 연사 ─────────
 const SPK_STAGE = '연사 정보';
-const CONSENT = [['①', '사진·연사 소개 공개', '사진·연사 소개를 싣지 않고 성명·직함만 표기'], ['②', 'Report 게재', 'Report에 발언을 인용하지 않음'],
-  ['③', 'Proceedings 게재', 'Proceedings에서 제외'], ['④', '촬영·게시', '촬영 영상·사진을 공개하지 않음']];
+const CONSENT = [['사진', '사진 활용', '사진을 싣지 않음'], ['소개', '연사 소개 게재', '연사 소개를 싣지 않음'], ['Report', 'Report 게재', 'Report에 발언을 인용하지 않음'],
+  ['Proc.', 'igee Proceedings 논문 게재', 'Proceedings에서 제외'], ['촬영', '사진·영상 촬영 및 활용', '촬영한 사진·영상을 공개하지 않음']];
+const chgUrlOf = s => { const u = (st.spk[s.id] || {}).chgUrl || ''; return /^https:\/\//.test(u) ? u : ''; };
 function spkSec(s) {
   const d = st.spk[s.id], f = st.spkForm && st.spkForm.sid === s.id ? st.spkForm : null;
   if (!d) return `<div class="sec"><div class="sech"><h2>연사</h2></div><p class="mut">${st.busy['spkLoad:' + s.id] ? '불러오는 중입니다…' : '연사 정보를 불러오지 못했습니다.'} </p></div>`;
@@ -481,19 +492,20 @@ function spkSec(s) {
     const busyK = 'spk:' + x.spk;
     return `<tr><td>${esc(x.role)}</td><td><b style="font-weight:600">${esc(x.en || x.ko)}</b>${x.en && x.ko ? ` <span class="mut">${esc(x.ko)}</span>` : ''}<div class="small mut">${esc(x.email)}${x.contact ? ' · 연락 담당 ' + esc(x.contact) : ''}</div>${x.others.length ? `<div class="small faint">다른 세션: ${x.others.map(esc).join(', ')}</div>` : ''}</td>
      <td>${esc(x.mode)}</td><td>${cons(x)}</td>
+     <td>${photoCell(x)}</td>
      <td class="ctr"><input type="checkbox" data-spkchk="guide" data-spk="${esc(x.spk)}" aria-label="${esc(x.en || x.ko)} 세션 가이드 발송" ${x.guide ? 'checked' : ''} ${st.busy[busyK] ? 'disabled' : ''}></td>
      <td class="ctr"><input type="checkbox" data-spkchk="deck" data-spk="${esc(x.spk)}" aria-label="${esc(x.en || x.ko)} 발표자료 수령" ${x.deck ? 'checked' : ''} ${st.busy[busyK] ? 'disabled' : ''}></td>
      <td class="nowrap"><button class="link" data-act="spkEdit" data-spk="${esc(x.spk)}">수정</button> · <button class="link" data-act="spkOff" data-spk="${esc(x.spk)}">취소</button></td></tr>
-     ${f && f.spk === x.spk ? `<tr class="formrow"><td colspan="7">${f.kind === 'off' ? spkOffForm(x) : spkFormHtml(d, f)}</td></tr>` : ''}`;
+     ${f && f.spk === x.spk ? `<tr class="formrow"><td colspan="8">${f.kind === 'off' ? spkOffForm(x) : spkFormHtml(d, f)}</td></tr>` : ''}`;
   };
   const no = on.some(x => x.form && x.form.c.includes('N'));
   return `<div class="sec" id="spkSec"><div class="sech"><h2>연사</h2><span class="cnt">${on.length}명</span><span class="r">${f && f.kind === 'add' ? '' : '<button class="btn" data-act="spkAdd">연사 등록</button>'}</span></div>
    ${f && f.kind === 'add' ? spkFormHtml(d, f) : ''}
-   ${on.length ? `<div class="scroll"><table class="spkt stack"><thead><tr><th style="width:70px">역할</th><th>연사</th><th style="width:76px">참여 방식</th><th style="width:170px">연사 정보 폼</th><th style="width:64px" class="ctr">세션 가이드 발송</th><th style="width:64px" class="ctr">발표자료 수령</th><th style="width:90px"></th></tr></thead><tbody>${on.map(row).join('')}</tbody></table></div>`
+   ${on.length ? `<div class="scroll"><table class="spkt stack"><thead><tr><th style="width:70px">역할</th><th>연사</th><th style="width:76px">참여 방식</th><th style="width:170px">연사 정보 폼</th><th style="width:104px">사진</th><th style="width:64px" class="ctr">세션 가이드 발송</th><th style="width:64px" class="ctr">발표자료 수령</th><th style="width:90px"></th></tr></thead><tbody>${on.map(row).join('')}</tbody></table></div>`
     : '<p class="mut">등록된 연사가 없습니다. 기획 교수님께 연사 명단을 받으면 「연사 등록」으로 한 명씩 등록해 주세요.</p>'}
    ${off.length ? `<details class="small" style="margin-top:10px"><summary>취소된 연사 ${off.length}명</summary><table><tbody>${off.map(x => `<tr><td>${esc(x.role)}</td><td>${esc(x.en || x.ko)}</td><td class="mut">${esc(fmt(pd(x.offAt)))} 취소 · ${esc(x.why)}</td></tr>`).join('')}</tbody></table></details>` : ''}
    <p class="note">연사 정보 폼${d.formUrl ? `(<a href="${esc(d.formUrl)}" target="_blank" rel="noopener">${esc(d.formUrl)}</a>)` : '(주소는 행정팀이 안내)'}을 보낼 때 세션 코드 <b>${esc(s.id)}</b>를 함께 알려 주세요. 연사가 폼을 제출하면 이 표에 자동으로 표시되고, 등록한 연사가 모두 제출하면 「연사 정보 수합」이 완료됩니다. 같은 이메일은 같은 연사로 봅니다.</p>
-   ${no ? `<p class="note t-red">✕는 동의하지 않은 항목입니다. 해당 항목은 사용하지 않으며, 다시 요청하지 않습니다(① 사진·연사 소개 대신 성명·직함만 / ② Report 인용 안 함 / ③ Proceedings 제외 / ④ 영상·사진 공개 안 함).</p>` : ''}</div>`;
+   ${no ? `<p class="note t-red">✕는 동의하지 않은 항목입니다. 해당 항목은 사용하지 않으며, 다시 요청하지 않습니다(사진·소개: 싣지 않음 / Report: 인용 안 함 / Proc.: 논문에서 제외 / 촬영: 사진·영상 공개 안 함).</p>` : ''}</div>`;
 }
 function spkFormHtml(d, f) {
   const v = f.d || {}, sel = (id, list, cur, label) => `<div><label for="${id}">${label}</label><select id="${id}"><option value="">선택</option>${list.map(x => `<option ${cur === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>`;
@@ -519,7 +531,7 @@ const keepSpk = () => {
 async function loadSpk(sid) {
   const k = 'spkLoad:' + sid; if (st.busy[k]) return;
   st.busy[k] = true;
-  try { const j = await api('speakers', { sid }); if (Array.isArray(j.list)) { st.spk[sid] = j; syncSpkCount(sid); } } catch (e) { if (st.user) toast(e.message); }
+  try { const j = await api('speakers', { sid }); if (Array.isArray(j.list)) { st.spk[sid] = j; syncSpkCount(sid); if (j.list.some(x => x.photo)) loadThumbs(sid); } } catch (e) { if (st.user) toast(e.message); }
   delete st.busy[k]; if (st.tab === 'session') render();
 }
 function syncSpkCount(sid) {
@@ -571,7 +583,8 @@ V.grp = () => {
    <td class="small">${r.worst ? `<span class="mk ${TC[r.worst.w.cls]}">${esc(SL(r.worst.g))} · ${esc(r.worst.w.txt)}</span>${r.worst.w.lvl === 2 ? `<div style="margin-top:6px"><button class="btn red" data-act="noreply" data-sid="${esc(r.id)}" data-g="${esc(r.worst.g)}" ${st.busy['nr:' + r.id] ? 'disabled' : ''}>「회신 없음」 표시</button></div>` : ''}` : '<span class="faint">—</span>'}</td></tr>`).join('');
   return `<h1>그룹 진행 현황</h1><div class="meta">${esc(u.role === '총괄 팀장' ? '전체 세션' : u.group)} · 진행이 지연된 업무를 우선 표시합니다. 산출물 내용 검토는 그룹 팀장 업무에 포함되지 않습니다.</div>
   <div class="sec">${list.length ? `<div class="scroll"><table class="stack"><thead><tr><th>인턴</th><th>세션</th><th>다음 마감일</th><th>회신 현황</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="mut">아직 그룹원에게 배정된 세션이 없습니다.</p>'}
-  <p class="note">「그룹 팀장 화면에 표시됨」 업무는 오소연 교수님께 전달한 뒤 「회신 없음」으로 표시해 주세요. 이 화면은 별도 알림을 보내지 않으므로 수시로 확인해 주세요. 연락처와 이메일은 표시하지 않습니다.</p></div>`;
+  <p class="note">「그룹 팀장 화면에 표시됨」 업무는 오소연 교수님께 전달한 뒤 「회신 없음」으로 표시해 주세요. 이 화면은 별도 알림을 보내지 않으므로 수시로 확인해 주세요. 연락처와 이메일은 표시하지 않습니다.</p></div>
+  ${(st.rev?.late || []).length ? `<div class="sec"><div class="sech"><h2>수정 요청 지연</h2><span class="cnt">${st.rev.late.length}건</span></div><table><tbody>${st.rev.late.map(x => `<tr><td style="width:110px"><b>${esc(x.by)}</b></td><td>${esc(x.id)}<div class="small mut">${esc(x.title)}</div></td><td class="small t-org">수정 요청 ${x.days}일째</td></tr>`).join('')}</tbody></table></div>` : ''}`;
 };
 
 V.help = () => {
@@ -588,10 +601,165 @@ V.help = () => {
     <li>세션 가이드: 연사를 고르면 역할(좌장·패널)·참석 방식·안내 언어에 맞는 안내문이 만들어집니다. PDF로 저장해 연사에게 보냅니다.</li></ul></div>`;
 };
 
+// ───────── 연사 사진 ─────────
+const PH_MAX = 10 * 1024 * 1024, PH_MIN = 1000;
+function photoCell(x) {
+  const b = st.busy['ph:' + x.spk], th = st.th[x.spk], p = x.photo;
+  const pick = t => `<label class="link" style="display:inline-block;font-weight:400;margin:0">${t}<input type="file" accept="image/jpeg,.jpg,.jpeg" data-photo="${esc(x.spk)}" class="pf"></label>`;
+  if (b) return '<span class="small faint">올리는 중…</span>';
+  if (p) return `${th ? `<img class="ph" src="data:image/jpeg;base64,${th}" alt="${esc(x.en || x.ko)} 사진">` : ''}<div class="small mut">${p.w}×${p.h}<br>${esc(fmt(pd(p.at)))}</div>${x.form && x.form.c[0] === 'Y' ? pick('다시 올리기') : ''}`;
+  if (!x.form) return '<span class="small faint">폼 제출 후</span>';
+  if (x.form.c[0] !== 'Y') return '<span class="small t-red">활용 미동의</span>';
+  return pick('사진 올리기');
+}
+async function loadThumbs(sid) {
+  try { const j = await api('photoThumbs', { sid }); Object.assign(st.th, j.thumbs || {}); if (st.tab === 'session' && st.sel === sid) { keepSpk(); render(); } } catch (e) { /* 미리보기는 없어도 진행 */ }
+}
+const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => no(new Error('사진 파일을 읽지 못했습니다. 다시 선택해 주세요.')); r.readAsDataURL(blob); });
+async function readPhoto(file) {
+  if (file.size > PH_MAX) throw new Error('사진은 10MB 이하의 JPG 파일로 올려 주세요.');
+  const h = new Uint8Array(await file.slice(0, 2).arrayBuffer());
+  if (h[0] !== 0xFF || h[1] !== 0xD8) throw new Error('JPG 파일만 올릴 수 있습니다. PNG·HEIC 등은 연사에게 JPG 원본을 요청해 주세요.');
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('사진 파일을 열 수 없습니다. 파일이 손상되지 않았는지 확인해 주세요.')); i.src = url; });
+    const w = img.naturalWidth, hh = img.naturalHeight;
+    if (w < PH_MIN || hh < PH_MIN) throw new Error(`사진 크기가 ${w}×${hh}픽셀입니다. 가로·세로 모두 1,000픽셀 이상인 원본을 받아 주세요.`);
+    const c = document.createElement('canvas'), n = Math.min(w, hh); c.width = c.height = 104;
+    c.getContext('2d').drawImage(img, (w - n) / 2, (hh - n) / 4, n, n, 0, 0, 104, 104);
+    return { w, h: hh, thumb: c.toDataURL('image/jpeg', .8).split(',')[1] };
+  } finally { URL.revokeObjectURL(url); }
+}
+async function upPhoto(input) {
+  const file = input.files && input.files[0], spk = input.dataset.photo, sid = st.sel;
+  const x = (st.spk[sid]?.list || []).find(y => y.spk === spk);
+  if (!file || !x) return;
+  let info;
+  try { info = await readPhoto(file); } catch (e) { toast(e.message); input.value = ''; return; }
+  if (!confirm(`${x.en || x.ko} 연사의 사진으로 올릴까요?\n\n파일: ${file.name} (${info.w}×${info.h})\n얼굴과 어깨가 나오고, 단색 배경이며, 글자·로고가 없는지 확인해 주세요.${x.photo ? '\n앞서 올린 사진은 새 사진으로 바뀝니다.' : ''}`)) { input.value = ''; return; }
+  const r = rid();
+  keepSpk();
+  busy('ph:' + spk, async () => {
+    const data = await b64(file);
+    st.spk[sid] = await api('photoUp', { sid, spk, data, thumb: info.thumb, rid: r });
+    st.th[spk] = info.thumb; toast('사진이 저장되었습니다.');
+  });
+}
+
+// ───────── 산출물 검토 ─────────
+const RCLS = { '검토 중': 't-blu', '수정 요청': 't-org', '승인 완료': 't-grn' };
+const tt0 = x => x.title.startsWith(x.sid + ' ') ? x.title.slice(x.sid.length + 1) : x.title; // 앞에 세션 번호가 따로 보일 때
+const needPost = x => (st.rev?.post || []).includes(x.kind) && !x.postUrl;
+function revLatest() {
+  const m = {}, ord = { '수정 요청': 0, '검토 중': 1, '승인 완료': 2 };
+  (st.rev?.list || []).forEach(x => { if (!m[x.id] || x.n >= m[x.id].n) m[x.id] = x; });
+  return Object.values(m).sort((a, b) => (ord[a.st] ?? 3) - (ord[b.st] ?? 3) || (a.at < b.at ? 1 : -1));
+}
+function revLink(sid, kind) {
+  if (!st.rev) return '';
+  const x = revLatest().filter(y => y.sid === sid && y.kind === kind);
+  if (!x.length) return ` · <button class="link" data-act="revNew" data-sid="${esc(sid)}" data-kind="${esc(kind)}">검토 요청</button>`;
+  return ` · <button class="link" data-act="tab" data-v="rev">검토 현황</button> <span class="${RCLS[x[0].st] || ''}">${esc(x[0].st)}${x.length > 1 ? ` 외 ${x.length - 1}건` : ''}</span>`;
+}
+async function loadRev(quiet) {
+  try { const j = await api('reviews'); if (Array.isArray(j.list)) st.rev = j; } catch (e) { if (!quiet && st.user) toast(e.message); }
+  if (st.user && st.tab !== 'act') { keepRev(); keepSpk(); render(); }
+}
+const keepRev = () => {
+  const f = st.revForm; if (!f) return;
+  [['rvSid', 'sid'], ['rvKind', 'kind'], ['rvTitle', 'title'], ['rvUrl', 'url'], ['rvFix', 'fix'], ['rvDay', 'day'], ['rvPost', 'post']].forEach(([id, k]) => { const el = document.getElementById(id); if (el) f[k] = el.value; });
+  const c = [...document.querySelectorAll('[data-ck]')]; if (c.length) f.ck = c.map(x => x.checked);
+};
+function revFormHtml() {
+  const f = st.revForm, kinds = st.rev.kinds || [], off = st.busy.rev ? 'disabled' : '';
+  const close = '<button type="button" class="btn" data-act="revClose">닫기</button>';
+  if (f.mode === 'post') return `<form data-form="revPost" class="panel"><div class="f2"><div><label for="rvDay">게시·제출일</label><input id="rvDay" type="date" value="${esc(f.day)}"></div><div><label for="rvPost">게시 링크</label><input id="rvPost" type="url" maxlength="500" value="${esc(f.post || '')}" placeholder="https://"></div></div>
+   <p class="note">게시된 화면이 승인본과 같은지 행정팀이 확인합니다.</p>
+   <div style="margin-top:10px;display:flex;gap:8px"><button class="btn pri" ${off}>${off ? '저장 중…' : '게시 기록'}</button>${close}</div></form>`;
+  const k = kinds.find(x => x.k === f.kind), again = !!f.id;
+  return `<form data-form="rev" class="panel">
+   ${again ? `<p style="margin:0 0 8px"><b>${esc(f.id)}</b> ${f.n + 1}회차 요청 · ${esc(f.kind)}</p>` : `<div class="f2"><div><label for="rvSid">세션</label><select id="rvSid"><option value="">선택</option>${mine().map(s => `<option value="${esc(s.id)}" ${f.sid === s.id ? 'selected' : ''}>${esc(s.id)} ${esc(s.title.slice(0, 40))}</option>`).join('')}</select></div>
+    <div><label for="rvKind">종류</label><select id="rvKind"><option value="">선택</option>${kinds.map(x => `<option ${f.kind === x.k ? 'selected' : ''}>${esc(x.k)}</option>`).join('')}</select></div></div>`}
+   ${k ? `<div style="max-width:640px"><label for="rvTitle">제목</label><input id="rvTitle" type="text" maxlength="120" value="${esc(f.title || '')}" placeholder="예: F7 Concept Note">
+   <label for="rvUrl">문서 링크</label><input id="rvUrl" type="url" maxlength="500" value="${esc(f.url || '')}" placeholder="https://docs.google.com/...">
+   <p class="note">문서에 다음 계정을 「댓글 작성자」로 추가해 주세요: <b>${k.share.map(esc).join(', ')}</b><br>「링크가 있는 모든 사용자」로 공개된 문서는 요청할 수 없습니다.</p>
+   ${again ? `<label for="rvFix">이번에 고친 점${f.was === '승인 완료' ? '' : '(선택)'}</label><textarea id="rvFix" maxlength="500" style="min-height:70px">${esc(f.fix || '')}</textarea>` : ''}
+   <label>자가 점검</label><ul class="ckl">${k.checks.map((c, i) => `<li><label><input type="checkbox" data-ck="${i}" ${f.ck && f.ck[i] ? 'checked' : ''}><span>${esc(c)}</span></label></li>`).join('')}</ul>
+   <p class="note">승인: ${esc(k.who)}</p></div>` : `<p class="note">${again ? '지금은 요청을 받지 않는 종류입니다. 행정팀에 문의해 주세요.' : '종류를 선택하면 자가 점검 항목이 표시됩니다.'}</p>`}
+   <div style="margin-top:10px;display:flex;gap:8px"><button class="btn pri" ${off || (k ? '' : 'disabled')}>${off ? '요청 중…' : '검토 요청'}</button>${close}</div></form>`;
+}
+V.rev = () => {
+  const R = st.rev, f = st.revForm;
+  if (!R) return '<h1>산출물 검토</h1><p class="mut">불러오는 중입니다…</p>';
+  const safe = u => /^https:\/\//.test(u || ''), items = revLatest();
+  const rows = items.map(x => {
+    const old = R.list.filter(y => y.id === x.id && y.n < x.n).sort((a, b) => b.n - a.n), open = f && f.id === x.id;
+    const post = x.st === '승인 완료' && R.post.includes(x.kind) && !x.posted;
+    const act = open || x.st === '검토 중' ? '' : `${post ? `<button class="btn${x.postUrl ? '' : ' pri'}" data-act="revPostOpen" data-id="${esc(x.id)}">${x.postUrl ? '게시 기록 수정' : '게시 기록'}</button><br>` : ''}<button class="${x.st === '수정 요청' ? 'btn pri' : 'link'}" data-act="revAgain" data-id="${esc(x.id)}">다시 요청</button>`;
+    return `<tr><td><b>${esc(x.id)}</b> ${esc(x.title)}<div class="small mut">${esc(x.kind)} · ${x.n}회차 · ${esc(fmt(pd(x.at)))} 요청${safe(x.url) ? ` · <a href="${esc(x.url)}" target="_blank" rel="noopener">문서 열기</a>` : ''}</div>
+      ${x.st === '수정 요청' ? `<div class="memo">${esc(x.memo || '문서 댓글을 확인해 주세요.')}</div>` : ''}
+      ${safe(x.postUrl) ? `<div class="small mut">${esc(fmt(pd(x.postAt)))} 게시 · <a href="${esc(x.postUrl)}" target="_blank" rel="noopener">게시 링크</a> · ${x.posted ? '<span class="t-grn">행정팀 확인 완료</span>' : '행정팀 확인 전'}</div>` : ''}
+      ${old.length ? `<details><summary>이전 요청 ${old.length}건</summary><div class="hist">${old.map(y => `<div>${y.n}회차 · ${esc(fmt(pd(y.at)))} · ${esc(y.st)}${y.memo ? ' · ' + esc(y.memo) : ''}</div>`).join('')}</div></details>` : ''}</td>
+      <td class="rs"><span class="mk ${RCLS[x.st] || ''}">${esc(x.st)}</span>${x.okAt ? `<div class="small faint">${esc(fmt(pd(x.okAt)))}</div>` : ''}</td><td class="ra">${act}</td></tr>${open ? `<tr class="formrow"><td colspan="3">${revFormHtml()}</td></tr>` : ''}`;
+  }).join('');
+  return `<h1>산출물 검토</h1><div class="meta">Concept Note, 세션 가이드, VIP 이메일, 홍보물, 홈페이지 게시물은 승인을 받은 뒤 사용합니다. 첫 인사와 일반 안내 이메일은 검토 없이 보냅니다.</div>
+   <div class="sec"><div class="sech"><h2>검토 현황</h2><span class="cnt">${items.length}건</span><span class="r">${(f && !f.id) || !mine().length ? '' : '<button class="btn pri" data-act="revNew">검토 요청</button>'}</span></div>
+   ${f && !f.id ? revFormHtml() : ''}
+   ${rows ? `<table class="revt"><thead><tr><th>산출물</th><th class="rs">상태</th><th class="ra"></th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="mut">${mine().length ? '검토를 요청한 산출물이 없습니다.' : '아직 배정된 세션이 없습니다. 세션은 오리엔테이션에서 배정합니다.'}</p>`}
+   <p class="note">담당자 의견은 문서에 댓글로 달립니다. 수정한 뒤 「다시 요청」을 누르면 다음 회차로 접수됩니다.</p></div>`;
+};
+
+// ───────── 자료실(글은 시트 「자료실」 탭, 로그인한 뒤 서버에서 받음) ─────────
+let TPL_TXT = [];
+const FORMS = '폼 바로가기';
+const libList = () => st.lib ? [FORMS, ...st.lib.docs.map(x => x.t)] : [];
+function formsHtml() {
+  const F = st.lib.forms || {}; TPL_TXT = [];
+  const one = (t, who, desc, u) => {
+    const i = TPL_TXT.push(u) - 1;
+    return `<h3>${t}</h3><p class="upd">${who}</p><p>${desc}</p>${u ? `<p style="overflow-wrap:anywhere"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></p><p><button class="btn" data-act="tplCopy" data-i="${i}">주소 복사</button></p>` : '<p class="mut">아직 열리지 않았습니다. 폼이 열리면 이곳에 주소가 표시됩니다.</p>'}`;
+  };
+  return `<h2>폼 바로가기</h2>${one('연사 정보 제출 및 자료 활용 동의 폼', '작성: 좌장·발표자·토론자·패널', '연사에게 이메일로 보내는 폼입니다. 주소와 함께 세션 코드를 꼭 알려 주세요. 인턴이 대신 작성하지 않습니다.', F.speaker)}
+   ${one('세션 변경 요청 폼', '작성: 담당 교수님·행정팀·인턴', '세션명·일시·회의장 등이 바뀌면 제출합니다. 행정팀이 확인한 뒤 반영합니다. 연사 등록·수정·취소는 세션 화면의 연사 표에서 직접 합니다.', F.change)}`;
+}
+async function loadLib() {
+  try { const j = await api('library'); if (Array.isArray(j.docs)) { st.lib = j; if (!libList().includes(st.libSel)) st.libSel = FORMS; } } catch (e) { if (st.user) toast(e.message); }
+  if (st.tab === 'lib') render();
+}
+function md(src) {
+  TPL_TXT = [];
+  const inl = t => esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const out = []; let list = '', code = null;
+  const end = () => { if (list) { out.push(`</${list}>`); list = ''; } };
+  const li = (k, t) => { if (list !== k) { end(); out.push(`<${k}>`); list = k; } out.push(`<li>${inl(t)}</li>`); };
+  src.replace(/\r/g, '').split('\n').forEach(l => {
+    if (/^```/.test(l)) {
+      if (code === null) { end(); code = []; return; }
+      const t = code.join('\n'); code = null;
+      out.push(`<div class="tpl"><button class="btn" data-act="tplCopy" data-i="${TPL_TXT.length}">복사</button><pre>${esc(t)}</pre></div>`); TPL_TXT.push(t); return;
+    }
+    if (code !== null) { code.push(l); return; }
+    let m;
+    if ((m = l.match(/^[-*] (.*)/))) return li('ul', m[1]);
+    if ((m = l.match(/^\d+\. (.*)/))) return li('ol', m[1]);
+    end();
+    if ((m = l.match(/^# (.*)/))) out.push(`<h2>${inl(m[1])}</h2>`);
+    else if ((m = l.match(/^#{2,3} (.*)/))) out.push(`<h3>${inl(m[1])}</h3>`);
+    else if ((m = l.match(/^> (.*)/))) out.push(`<p class="upd">${inl(m[1])}</p>`);
+    else if (l.trim()) out.push(`<p>${inl(l)}</p>`);
+  });
+  end(); return out.join('');
+}
+V.lib = () => {
+  const list = libList(), d = st.lib?.docs.find(x => x.t === st.libSel);
+  return `<h1>자료실</h1><div class="meta">폼 주소, 업무별 작성 지침, 이메일 예시를 모았습니다. 외부에 공유하지 마세요.</div>
+   ${list.length ? `<div class="lib"><div class="toc">${list.map(t => `<button data-act="lib" data-f="${esc(t)}" aria-current="${t === st.libSel}">${esc(t)}</button>`).join('')}</div><div class="doc">${d ? md(d.c) : formsHtml()}</div></div>` : '<p class="mut">불러오는 중입니다…</p>'}`;
+};
+
 V.soon = () => `<h1>${esc(SOON[st.tab])}</h1><p class="mut">준비 중인 메뉴입니다.</p>`;
 
 function side() {
-  const u = st.user, tabs = [['sess', '내 세션'], ['act', '활동 기록'], ['help', '작업 도우미'], ...Object.entries(SOON)];
+  const u = st.user, tabs = [['sess', '내 세션'], ['act', '활동 기록'], ['help', '작업 도우미'], ['rev', '산출물 검토'], ['lib', '자료실'], ...Object.entries(SOON)];
   if (u.lead) tabs.splice(1, 0, ['grp', '그룹 진행 현황']);
   const cur = st.tab === 'session' ? 'sess' : st.tab, T = TODAY();
   document.getElementById('side').innerHTML = `<div class="nv">${tabs.map(([k, t]) => `<button data-act="tab" data-v="${k}" ${cur === k ? 'aria-current="page"' : ''}${SOON[k] ? ' class="soon" title="준비 중"' : ''}>${t}</button>`).join('')}</div>
@@ -614,7 +782,7 @@ function render() {
 }
 
 let tt; function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => (t.hidden = true), 4200); }
-const goTab = (t, extra) => { Object.assign(st, { tab: t, chgOpen: false, focus: null, spkForm: null }, extra || {}); render(); window.scrollTo(0, 0); if (t === 'act') refreshAct(); if (t === 'session' && st.sel) loadSpk(st.sel); if (t === 'help') loadCn(); };
+const goTab = (t, extra) => { Object.assign(st, { tab: t, chgOpen: false, focus: null, spkForm: null, revForm: null }, extra || {}); render(); window.scrollTo(0, 0); if (t === 'act') refreshAct(); if (t === 'session' && st.sel) loadSpk(st.sel); if (t === 'help') loadCn(); if (t === 'rev') loadRev(); if (t === 'lib') loadLib(); };
 async function loadCn() { try { st.cnList = (await api('cnList')).list; } catch (e) { if (st.user) toast(e.message); st.cnList = st.cnList || []; } if (st.tab === 'help') render(); }
 async function refreshAct() { try { st.act = await api('activity'); render(); } catch (e) { if (st.user) toast(e.message); } }
 const busy = async (k, fn) => { if (st.busy[k]) return; st.busy[k] = true; render(); try { await fn(); } catch (e) { toast(e.message); } finally { delete st.busy[k]; render(); } };
@@ -683,6 +851,28 @@ document.addEventListener('submit', e => {
     });
     return;
   }
+  if (k === 'rev' || k === 'revPost') {
+    keepRev();
+    const f = st.revForm; if (!f) return;
+    const r = rid();
+    if (k === 'revPost') {
+      if (!f.day || !/^https:\/\//.test((f.post || '').trim())) { toast('게시·제출일과 https://로 시작하는 게시 링크를 입력해 주세요.'); return; }
+      busy('rev', async () => { st.rev = await api('reviewPost', { id: f.id, day: f.day, url: f.post.trim(), rid: r }); st.revForm = null; toast('게시 기록이 저장되었습니다.'); });
+      return;
+    }
+    const kd = (st.rev.kinds || []).find(x => x.k === f.kind);
+    if (!f.sid || !kd) { toast('세션과 종류를 선택해 주세요.'); return; }
+    if (!(f.title || '').trim()) { toast('제목을 입력해 주세요.'); return; }
+    if (!/^https:\/\/(docs|drive)\.google\.com\//.test((f.url || '').trim())) { toast('구글 문서·시트·슬라이드 또는 구글 드라이브 파일 링크를 입력해 주세요.'); return; }
+    if (f.was === '승인 완료' && !(f.fix || '').trim()) { toast('이번에 고친 점을 입력해 주세요.'); return; }
+    const n = (f.ck || []).filter(Boolean).length;
+    if (n !== kd.checks.length) { toast('자가 점검 항목을 모두 확인해 주세요.'); return; }
+    busy('rev', async () => {
+      st.rev = await api('reviewSubmit', { sid: f.sid, kind: f.kind, id: f.id || '', title: f.title, url: f.url.trim(), fix: f.fix || '', checked: n, rid: r });
+      st.revForm = null; toast('검토를 요청했습니다.');
+    });
+    return;
+  }
   if (k === 'actEnd') {
     const work = val('aWork'), link = val('aLink');
     if (!work) { toast('오늘의 활동 내용을 입력해 주세요.'); return; }
@@ -715,12 +905,16 @@ document.addEventListener('submit', e => {
 
 document.addEventListener('input', e => {
   if (/^sp[A-Z]/.test(e.target.id)) keepSpk();
+  if (/^rv[A-Z]/.test(e.target.id)) keepRev();
   if (e.target.id === 'aWork') store.set('draft_work', e.target.value);
   if (e.target.id === 'aLink') store.set('draft_link', e.target.value);
   if (e.target.id === 'lCode' && e.target.value.replace(/\D/g, '').length === 6) e.target.form?.requestSubmit?.();
 });
 
 document.addEventListener('change', e => {
+  if (e.target.dataset.photo) { upPhoto(e.target); return; }
+  if (e.target.dataset.ck) { keepRev(); return; }
+  if (e.target.id === 'rvKind') { keepRev(); st.revForm.ck = null; render(); return; }
   if (e.target.name === 'chgType') { keepChg(); st.chgType = e.target.value; render(); return; }
   if (e.target.dataset.spkchk) {
     const s = findS(st.sel), spk = e.target.dataset.spk, field = e.target.dataset.spkchk, value = e.target.checked;
@@ -767,6 +961,19 @@ document.addEventListener('click', e => {
     render(); document.getElementById(a === 'spkEdit' ? 'spRole' : 'spWhy')?.focus(); return;
   }
   if (a === 'spkClose') { st.spkForm = null; render(); return; }
+  if (a === 'revNew') {
+    const sid = b.dataset.sid || (mine().length === 1 ? mine()[0].id : ''), kind = b.dataset.kind || '';
+    if (st.tab !== 'rev') goTab('rev');
+    st.revForm = { sid, kind, title: sid && kind ? `${sid} ${kind}` : '' }; render(); document.getElementById(kind ? 'rvUrl' : 'rvSid')?.focus(); return;
+  }
+  if (a === 'revAgain' || a === 'revPostOpen') {
+    const x = revLatest().find(y => y.id === b.dataset.id); if (!x) return;
+    st.revForm = a === 'revAgain' ? { id: x.id, n: x.n, sid: x.sid, kind: x.kind, title: x.title, url: x.url, was: x.st } : { mode: 'post', id: x.id, day: x.postAt || iso(TODAY()), post: x.postUrl };
+    render(); return;
+  }
+  if (a === 'revClose') { st.revForm = null; render(); return; }
+  if (a === 'lib') { st.libSel = b.dataset.f; render(); window.scrollTo(0, 0); return; }
+  if (a === 'tplCopy') { navigator.clipboard.writeText(TPL_TXT[+b.dataset.i] || '').then(() => toast('복사되었습니다.'), () => toast('복사하지 못했습니다. 글을 직접 선택해 복사해 주세요.')); return; }
   if (a === 'chgOpen') { st.chgOpen = !st.chgOpen; st.chgDraft = null; st.chgType = 'move'; render(); return; }
   if (a === 'noreply') {
     const id = b.dataset.sid, g = b.dataset.g;
