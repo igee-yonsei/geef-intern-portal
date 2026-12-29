@@ -80,7 +80,7 @@ tr.click:hover td{background:#f8f9fb}
 .btn.pri{background:var(--yb);border-color:var(--yb);color:#fff;font-weight:600}
 .btn.red{background:var(--red);border-color:var(--red);color:#fff}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.link{background:none;border:0;padding:0;color:var(--link);text-decoration:underline;text-underline-offset:2px;min-height:auto;font-size:13.5px}
+.link{background:none;border:0;padding:0;text-align:left;color:var(--link);text-decoration:underline;text-underline-offset:2px;min-height:auto;font-size:13.5px}
 label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 input[type=text],input[type=email],input[type=url],input[type=date],select,textarea{width:100%;border:1px solid var(--line2);background:#fff;border-radius:4px;padding:7px 10px;font-size:16px;min-height:38px}
 textarea{min-height:70px}
@@ -242,8 +242,8 @@ const SOON = { rev: '산출물 검토', lib: '자료실' };
 
 const DESC = {
   '첫 인사': '기획 교수님께 첫 인사 메일 발송(오리엔테이션 안내에 따라 검토 없이 발송)', '세션명': '세션명 가안을 기획 교수님께 확인', 'CN': 'Concept Note 작성 및 기획 교수님 검토',
-  '연사 정보': '연사 정보 폼으로 약력·표기·동의 수합', '표기 최종 확인': '세션명과 연사 성명·직함·소속(국문·영문) 최종 확인. 인쇄물·홈페이지 기준',
-  '명찰': '명찰에 들어갈 정보 확인', '홈페이지 입력': '약력·사진·Concept Note를 홈페이지에 입력', '세션 가이드': '연사별 세션 가이드 발송', '발표자료': '발표자료 최종본 수합',
+  '연사 정보': '연사 정보 폼으로 직함·표기·동의 수합', '표기 최종 확인': '세션명과 연사 성명·직함·소속(국문·영문) 최종 확인. 인쇄물·홈페이지 기준',
+  '명찰': '명찰에 들어갈 정보 확인', '홈페이지 입력': '연사 소개·사진·Concept Note를 홈페이지에 입력', '세션 가이드': '연사별 세션 가이드 발송', '발표자료': '발표자료 최종본 수합',
   'Report 원고': 'GEEF 2027 Report 세션 원고 제출', 'Proceedings 원고': 'igee Proceedings 원고 제출',
 };
 // 화면에 보이는 단계 이름(시트·서버의 단계 값은 그대로 둠)
@@ -469,13 +469,13 @@ V.session = () => {
 
 // ───────── 연사 ─────────
 const SPK_STAGE = '연사 정보';
-const CONSENT = [['①', '사진·약력 공개', '사진·약력을 싣지 않고 성명·직함만 표기'], ['②', 'Report 게재', 'Report에 발언을 인용하지 않음'],
+const CONSENT = [['①', '사진·연사 소개 공개', '사진·연사 소개를 싣지 않고 성명·직함만 표기'], ['②', 'Report 게재', 'Report에 발언을 인용하지 않음'],
   ['③', 'Proceedings 게재', 'Proceedings에서 제외'], ['④', '촬영·게시', '촬영 영상·사진을 공개하지 않음']];
 function spkSec(s) {
   const d = st.spk[s.id], f = st.spkForm && st.spkForm.sid === s.id ? st.spkForm : null;
   if (!d) return `<div class="sec"><div class="sech"><h2>연사</h2></div><p class="mut">${st.busy['spkLoad:' + s.id] ? '불러오는 중입니다…' : '연사 정보를 불러오지 못했습니다.'} </p></div>`;
   const all = d.list || [], on = all.filter(x => x.st !== '취소'), off = all.filter(x => x.st === '취소');
-  const cons = x => x.form ? `<span class="small">제출 ${esc(fmt(pd(x.form.at)) || '')}</span><div class="cons">${CONSENT.map(([k, t, no], i) => { const c = x.form.c[i]; return `<span class="${c === 'N' ? 't-red' : c === 'Y' ? '' : 'faint'}" title="${esc(t)}: ${c === 'N' ? '동의하지 않음 · ' + no : c === 'Y' ? '동의함' : '응답 없음'}">${k}${c === 'N' ? '✕' : c === 'Y' ? '✓' : '–'}</span>`; }).join(' ')}</div>${x.form.title ? `<div class="small mut">${esc(x.form.title)}</div>` : ''}`
+  const cons = x => x.form ? `<span class="small">제출 ${esc(fmt(pd(x.form.at)) || '')}</span><div class="cons">${CONSENT.map(([k, t, no], i) => { const c = x.form.c[i]; return `<span class="${c === 'N' ? 't-red' : c === 'Y' ? '' : 'faint'}" title="${esc(t)}: ${c === 'N' ? '동의하지 않음 · ' + no : c === 'Y' ? '동의함' : '응답 없음'}">${k}${c === 'N' ? '✕' : c === 'Y' ? '✓' : '–'}</span>`; }).join(' ')}</div>${x.form.title ? `<div class="small mut">${esc(x.form.title).replace(/\n/g, '<br>')}</div>` : ''}`
     : '<span class="mk t-org">미제출</span>';
   const row = x => {
     const busyK = 'spk:' + x.spk;
@@ -493,7 +493,7 @@ function spkSec(s) {
     : '<p class="mut">등록된 연사가 없습니다. 기획 교수님께 연사 명단을 받으면 「연사 등록」으로 한 명씩 등록해 주세요.</p>'}
    ${off.length ? `<details class="small" style="margin-top:10px"><summary>취소된 연사 ${off.length}명</summary><table><tbody>${off.map(x => `<tr><td>${esc(x.role)}</td><td>${esc(x.en || x.ko)}</td><td class="mut">${esc(fmt(pd(x.offAt)))} 취소 · ${esc(x.why)}</td></tr>`).join('')}</tbody></table></details>` : ''}
    <p class="note">연사 정보 폼${d.formUrl ? `(<a href="${esc(d.formUrl)}" target="_blank" rel="noopener">${esc(d.formUrl)}</a>)` : '(주소는 행정팀이 안내)'}을 보낼 때 세션 코드 <b>${esc(s.id)}</b>를 함께 알려 주세요. 연사가 폼을 제출하면 이 표에 자동으로 표시되고, 등록한 연사가 모두 제출하면 「연사 정보 수합」이 완료됩니다. 같은 이메일은 같은 연사로 봅니다.</p>
-   ${no ? `<p class="note t-red">✕는 동의하지 않은 항목입니다. 해당 항목은 사용하지 않으며, 다시 요청하지 않습니다(① 사진·약력 대신 성명·직함만 / ② Report 인용 안 함 / ③ Proceedings 제외 / ④ 영상·사진 공개 안 함).</p>` : ''}</div>`;
+   ${no ? `<p class="note t-red">✕는 동의하지 않은 항목입니다. 해당 항목은 사용하지 않으며, 다시 요청하지 않습니다(① 사진·연사 소개 대신 성명·직함만 / ② Report 인용 안 함 / ③ Proceedings 제외 / ④ 영상·사진 공개 안 함).</p>` : ''}</div>`;
 }
 function spkFormHtml(d, f) {
   const v = f.d || {}, sel = (id, list, cur, label) => `<div><label for="${id}">${label}</label><select id="${id}"><option value="">선택</option>${list.map(x => `<option ${cur === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>`;
