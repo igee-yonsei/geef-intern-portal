@@ -115,6 +115,7 @@ select.st.s-done{color:var(--grn)}select.st.s-doing{color:var(--blu)}select.st.s
 .lib .toc button[aria-current=true]{border-left-color:var(--yb);font-weight:700}
 .doc{max-width:680px;line-height:1.7}
 .doc h3{font-size:15px;margin:20px 0 4px}
+.doc table.dt{width:100%;margin:6px 0 10px}.doc .dt th,.doc .dt td{text-align:left;vertical-align:top;padding:7px 10px;font-size:14px;line-height:1.55}.doc .dt td:first-child{width:38%}
 .doc ul{padding-left:20px;margin:4px 0}
 .revt .rs{width:110px}.revt .ra{width:150px;text-align:right}
 @media(max-width:640px){.revt tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.revt td{display:block;width:auto!important;border:0;padding:2px 0;text-align:left!important}.revt .ra{margin-top:8px}}
@@ -218,7 +219,7 @@ aside .nv button.soon{color:var(--faint)}
 .spkt .ph{display:block;width:52px;height:52px;object-fit:cover;border:1px solid var(--line2);background:var(--soft);margin-bottom:3px}
 .pf{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}label.link:focus-within{outline:2px solid var(--yb);outline-offset:2px}
 .ckl{list-style:none;padding:0;margin:4px 0}.ckl label{display:flex;gap:8px;align-items:flex-start;color:var(--ink);font-size:14px;margin:0;padding:4px 0}.ckl input{margin-top:3px;flex:none}
-.tpl{position:relative;border:1px solid var(--line2);background:var(--soft);margin:8px 0 14px}.tpl pre{margin:0;padding:44px 14px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:13.5px;line-height:1.65}.tpl .btn{position:absolute;top:8px;right:8px}
+.tpl{position:relative;border:1px solid var(--line2);background:var(--soft);margin:8px 0 14px}.tpl pre{margin:0;padding:56px 14px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:13.5px;line-height:1.65}.tpl .btn{position:absolute;top:8px;right:8px}
 .doc h2{font-size:19px;margin:0 0 4px}.doc .upd{color:var(--faint);font-size:13px;margin:0 0 8px}.doc ol{padding-left:20px;margin:4px 0}.doc li{margin:3px 0}.doc p{margin:6px 0}.revt .ra .btn{margin-bottom:6px}
 tr.formrow>td{background:#f7f8fa;padding:0}@media(max-width:640px){.stack tr.formrow td{padding-inline-start:0!important}.stack tr.formrow td::before{display:none}.spkt td.ctr{text-align:start}}tr.formrow .panel{margin:0;border:0}
 details summary{cursor:pointer;color:var(--mut,#4b5563)}
@@ -730,7 +731,15 @@ function md(src) {
   TPL_TXT = [];
   const inl = t => esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
   const out = []; let list = '', code = null;
-  const end = () => { if (list) { out.push(`</${list}>`); list = ''; } };
+  let rowN = 0; // 표: 「| 칸 | 칸 |」 줄이 이어지면 표로, 첫 줄은 제목 줄
+  const end = () => { if (list) { out.push(list === 'table' ? '</tbody></table></div>' : `</${list}>`); list = ''; } };
+  const tr = l => {
+    const c = l.trim().replace(/^\||\|$/g, '').split('|').map(x => x.trim());
+    if (c.every(x => /^:?-{2,}:?$/.test(x))) return; // 구분선 줄은 넘김
+    if (list !== 'table') { end(); out.push('<div class="scroll"><table class="dt"><tbody>'); list = 'table'; rowN = 0; }
+    const g = rowN++ ? 'td' : 'th';
+    out.push(`<tr>${c.map(x => `<${g}>${inl(x)}</${g}>`).join('')}</tr>`);
+  };
   const li = (k, t) => { if (list !== k) { end(); out.push(`<${k}>`); list = k; } out.push(`<li>${inl(t)}</li>`); };
   src.replace(/\r/g, '').split('\n').forEach(l => {
     if (/^```/.test(l)) {
@@ -740,6 +749,7 @@ function md(src) {
     }
     if (code !== null) { code.push(l); return; }
     let m;
+    if (/^\|.*\|\s*$/.test(l)) return tr(l);
     if ((m = l.match(/^[-*] (.*)/))) return li('ul', m[1]);
     if ((m = l.match(/^\d+\. (.*)/))) return li('ol', m[1]);
     end();
