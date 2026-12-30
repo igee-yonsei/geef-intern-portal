@@ -327,7 +327,7 @@ const CONFIG = {
   audience: 'Approximately 3,000 attendees from 74 countries (2025)', // 2027 행정팀 초안과 같은 값
   language: 'Korean/English (Interpretation services provided for all sessions)',
   ocIntro: 'Through this session, we suggest 3 practical actions that universities, policymakers, or institutions can take to promote sustainable development.',
-  slides: { first: { en: 'Thursday, February 11, 2027', ko: '2027년 2월 11일(목)' }, final: { en: 'Thursday, February 25, 2027', ko: '2027년 2월 25일(목)' } },
+  slides: { final: { en: 'Monday, February 22, 2027', ko: '2027년 2월 22일(월)' } },
   registration: [['3월 11일(목)', 'Thursday, March 11', ''], ['3월 12일(금)', 'Friday, March 12', '']],  // 운영 시간 정해지면 입력 (예: 8:00 ~ 18:00)
   interpEn: ['Official Language: English', 'English–Korean AI Simultaneous Interpretation and Captioning Service Provided', 'AI simultaneous interpretation (audio and captions) will be available via QR code access on personal smartphones or tablets. (Please bring your own earphones.)'],
   interpKo: ['공식 언어: 영어', '영어–한국어 AI 동시 통역 및 자막 서비스 제공', '개인 스마트폰이나 태블릿으로 QR코드를 스캔하여 AI 동시통역 음성 및 자막 서비스를 이용할 수 있습니다. (개인 이어폰 지참)'],
@@ -542,7 +542,7 @@ function guideHTML() {
   if (ko) {
     h += `<p><b>[세션 가이드라인]</b></p><p>${CONFIG.forumDates.ko}, 연세대학교 백양누리에서 개최되는 GEEF ${CONFIG.year}에 ${role === 'mod' ? '좌장으로' : '연사로'} 참여해 주셔서 진심으로 감사드립니다. 원활한 행사 준비를 위하여 아래 사항을 확인해 주시기 바랍니다.</p>`;
     if (slides) h += H('발표자료') + `<p>발표자료 사용은 필수가 아닙니다. 사용하실 경우 아래 안내를 참고해 주십시오.</p>
-      <p class="sq">제출 마감</p><ul><li>1차 제출: ${CONFIG.slides.first.ko}</li><li>최종 제출: ${CONFIG.slides.final.ko}</li></ul>
+      <p class="sq">제출 마감</p><ul><li>${CONFIG.slides.final.ko}</li></ul>
       <p class="sq">파일 형식: PowerPoint(PPT/PPTX) 또는 PDF, 16:9 비율</p>
       <ul><li>새로 내려받아 쓰신 글꼴은 미리 함께 보내 주십시오.</li><li>현장 AI 통역의 정확도를 높이기 위해 발표자료를 AI 통역 준비에 사용합니다. 제출 후에도 수정할 수 있으며, 최종본이 현장에 적용됩니다.</li></ul>`;
     h += H('세션 안내') + `<p class="sq">참여 세션 정보</p><table><tr><th style="width:22%">세션 명</th><td>[${esc(sesLabel())}] ${val(S.title, '세션명 미정')}</td></tr>
@@ -571,7 +571,7 @@ function guideHTML() {
   } else {
     h += `<p><b>[Session Guidelines]</b></p><p>We are pleased to confirm your participation as ${role === 'mod' ? 'the moderator' : 'a speaker'} at GEEF ${CONFIG.year}, which will take place on ${CONFIG.forumDates.en} at Yonsei University, Seoul, Republic of Korea. To ensure smooth coordination, we kindly ask for your cooperation with the following information.</p>`;
     if (slides) h += H('Presentation Materials') + `<p>The use of presentation materials is not mandatory. If you wish to use presentation materials, please refer to the guidelines below.</p>
-      <p class="sq">Slide Submission Deadline</p><ol><li>Initial Submission Deadline: ${CONFIG.slides.first.en}</li><li>Final Submission Deadline: ${CONFIG.slides.final.en}</li></ol>
+      <p class="sq">Slide Submission Deadline</p><ul><li>${CONFIG.slides.final.en}</li></ul>
       <p class="sq">File format: PowerPoint (PPT/PPTX) or PDF, in a 16:9 aspect ratio</p>
       <ul><li>Any newly downloaded fonts used in the presentation should be provided to the organizer in advance.</li><li>To support the AI interpretation services provided at the forum, presentation materials will be used to prepare the AI system for accurate on-site interpretation. Revisions may be made after submission, and the final version will be applied at the venue.</li></ul>`;
     h += H('Session Format') + `<p class="sq">Your Session Information</p><table><tr><th style="width:22%">Session</th><td>[${esc(sesLabel())}] ${val(S.title, 'Session title TBD')}</td></tr>
@@ -630,12 +630,12 @@ function meSig(lang) {
 function mailTarget() { if (M.to === 'mod') return S.mod; return panelUsed()[Number(M.to)] || S.mod; }
 const form = () => CONFIG.formUrl ? esc(CONFIG.formUrl) : fill('폼 주소: 행정팀 안내');
 const TPLS = [
-  { id: 'greet', name: '첫 인사', who: '기획 교수님 · 국문', when: `OT(${CONFIG.dl.greet}) 때`, cc: () => CONFIG.cc.firstMail, lang: 'ko', prof: true,
-    subj: () => `[GEEF ${CONFIG.year}] ${sesLabel()} 세션 담당 인턴 인사드립니다`,
-    body: () => `${norm(S.prof) ? esc(norm(S.prof)) : fill('교수님 성함')}께,\n\n안녕하십니까. 연세대학교 글로벌사회공헌원 GEEF ${CONFIG.year} 인턴 ${norm(ME.ko) ? esc(norm(ME.ko)) : fill('이름')}입니다. 이번 포럼(${CONFIG.forumDates.ko})에서 교수님께서 기획하시는 ${esc(sesLabel())}${norm(S.title) ? ` 「${esc(norm(S.title))}」` : ''} 세션을 맡게 되었습니다.\n\n앞으로 Concept Note 작성, 연사 안내, 자료 준비를 도와드리겠습니다. 세션 구상을 먼저 듣고 Concept Note 초안을 ${CONFIG.dl.cnDraft}까지 보내 드리려고 합니다. 편하신 시간에 짧게 뵙거나, 메일로 구상을 알려 주시면 감사하겠습니다.\n\n잘 부탁드립니다.\n\n${meSig('ko')}` },
-  { id: 'title', name: '세션명(가안) 확인', who: '기획 교수님 · 국문', when: `회신 기한 ${CONFIG.dl.titleDue}`, cc: () => CONFIG.cc.prof, lang: 'ko', prof: true,
-    subj: () => `[GEEF ${CONFIG.year}] ${sesLabel()} 영문 세션명 및 연사 명단 확인 요청(${CONFIG.dl.titleDue}까지)`,
-    body: () => `${norm(S.prof) ? esc(norm(S.prof)) : fill('교수님 성함')}께,\n\n안녕하십니까. GEEF ${CONFIG.year} ${esc(sesLabel())} 세션 담당 인턴 ${norm(ME.ko) ? esc(norm(ME.ko)) : fill('이름')}입니다.\n\n프로그램 표와 홈페이지 준비를 위해 아래 두 가지를 ${CONFIG.dl.titleDue}까지 확인 부탁드립니다.\n\n1. 영문 세션명(가안): ${norm(S.title) ? esc(norm(S.title)) : fill('세션명')}\n2. 좌장·연사 명단: ${[S.mod, ...panelUsed()].map(p => norm(p.name)).filter(Boolean).map(esc).join(', ') || fill('명단')}\n\n수정하실 부분이 있으면 회신으로 알려 주십시오. 감사합니다.\n\n${meSig('ko')}` },
+  { id: 'greet', name: '첫 인사·세션명 확인', who: '기획 교수님 · 국문', when: `OT(${CONFIG.dl.greet}) 때, 회신 기한 ${CONFIG.dl.titleDue}`, cc: () => CONFIG.cc.firstMail, lang: 'ko', prof: true,
+    subj: () => `[GEEF ${CONFIG.year}] ${sesLabel()} 담당 인턴 인사 및 세션명·연사 명단 확인 요청(${CONFIG.dl.titleDue}까지)`,
+    body: () => `${norm(S.prof) ? esc(norm(S.prof)) : fill('교수님 성함')}께,\n\n안녕하십니까. 연세대학교 글로벌사회공헌원 GEEF ${CONFIG.year} 인턴 ${norm(ME.ko) ? esc(norm(ME.ko)) : fill('이름')}입니다. 교수님께서 기획하시는 ${esc(sesLabel())} 세션을 맡아 Concept Note 작성과 연사 안내를 도와드리게 되었습니다.\n\n프로그램과 홈페이지 준비를 위해 아래 두 가지를 ${CONFIG.dl.titleDue}까지 확인해 주시면 감사하겠습니다.\n\n1. 영문 세션명(가안): ${norm(S.title) ? esc(norm(S.title)) : fill('세션명')}\n2. 좌장·연사 명단: ${[S.mod, ...panelUsed()].map(p => norm(p.name)).filter(Boolean).map(esc).join(', ') || fill('명단')}\n   성명, 역할(좌장·발표·토론), 이메일 주소를 알려 주시기 바랍니다. 정해진 분까지만 알려 주셔도 되며, 연락 담당자가 따로 있으시면 함께 부탁드립니다.\n\n세션에서 다루고자 하시는 방향이나 주제도 함께 알려 주시면, 이를 바탕으로 Concept Note 초안을 작성해 ${CONFIG.dl.cnDraft}까지 보내 드리겠습니다.\n\n잘 부탁드립니다.\n\n${meSig('ko')}` },
+  { id: 'title', name: '세션명·연사 명단 다시 요청', who: '기획 교수님 · 국문', when: '기한 다음 평일(1. 21.)', cc: () => CONFIG.cc.prof, lang: 'ko', prof: true,
+    subj: () => `Re: [GEEF ${CONFIG.year}] ${sesLabel()} 담당 인턴 인사 및 세션명·연사 명단 확인 요청(${CONFIG.dl.titleDue}까지)`,
+    body: () => `${norm(S.prof) ? esc(norm(S.prof)) : fill('교수님 성함')}께,\n\n안녕하십니까. GEEF ${CONFIG.year} ${esc(sesLabel())} 세션 담당 인턴 ${norm(ME.ko) ? esc(norm(ME.ko)) : fill('이름')}입니다.\n\n지난번에 부탁드린 영문 세션명과 연사 명단(성명, 역할, 이메일 주소)을 다시 한번 여쭙니다. 아직 정해지지 않은 부분이 있으시면 정해진 내용까지만 알려 주셔도 됩니다.\n\n시간이 더 필요하시면 가능하신 날짜를 알려 주시면 감사하겠습니다.\n\n${meSig('ko')}` },
   { id: 'cnreq', name: 'CN 최종본·연사 정보 요청', who: '기획 교수님 · 국문', when: `회신 기한 ${CONFIG.dl.info.ko}`, cc: () => CONFIG.cc.prof, lang: 'ko', prof: true,
     subj: () => `[GEEF ${CONFIG.year}] ${sesLabel()} Concept Note 최종본 및 연사 정보 요청(${CONFIG.dl.info.ko}까지)`,
     body: () => `${norm(S.prof) ? esc(norm(S.prof)) : fill('교수님 성함')}께,\n\n안녕하십니까. 연세대학교 글로벌사회공헌원 GEEF ${CONFIG.year} 인턴 ${norm(ME.ko) ? esc(norm(ME.ko)) : fill('이름')}입니다.\n\nGEEF ${CONFIG.year} 자료집과 홍보물 준비를 위해 아래 내용을 ${CONFIG.dl.info.ko}까지 부탁드립니다.\n\n1. Concept Note 최종본: 보내 드린 초안에 의견을 주시거나 수정본을 보내 주십시오.\n2. 연사 확정 명단: 연사분 성함과 메일 주소를 알려 주시면 제가 직접 안내드리겠습니다.\n3. 연사 정보·동의 폼: 연사분들께서 성함, 현재 직함·소속(최대 3개), 연사 소개(선택, 영문 ${CONFIG.bioWords}단어 이내)를 직접 입력하시는 폼입니다. 교수님께서도 좌장이나 발표를 맡으시면 함께 작성해 주십시오.\n   ${form()} (세션 코드: ${esc(S.code)})\n4. 사진: ${CONFIG.photo.ko}을 이 메일에 회신으로 보내 주십시오.\n\n폼에는 사진·연사 소개 공개, Report·Proceedings 게재(게재 전 원고 확인), 행사 촬영 동의 항목이 있습니다. 동의하지 않으시는 항목은 사용하지 않습니다.\n\n감사합니다.\n\n${meSig('ko')}` },
@@ -649,18 +649,18 @@ const TPLS = [
     body: (l, p) => l === 'ko'
       ? `${norm(p.salKo) ? esc(norm(p.salKo)) : fill('성함 직함님')}께,\n\n지난번 부탁드린 연사 정보·동의 폼과 사진을 다시 한번 부탁드립니다. 자료집 마감을 위해 가능한 날을 알려 주시면 그에 맞추겠습니다.\n   ${form()} (세션 코드: ${esc(S.code)})\n\n감사합니다.\n\n${meSig('ko')}`
       : `Dear ${norm(p.salEn) ? esc(norm(p.salEn)) : fill('Title Surname')},\n\nI am writing to kindly follow up on my previous email. If you have not had a chance yet, could you please complete the speaker form and send your photo at your earliest convenience? If you need more time, please let me know when you expect to send them.\n   ${form()} (Session code: ${esc(S.code)})\n\nThank you very much for your time.\n\n${meSig('en')}` },
-  { id: 'late', name: '발표자료 마감 지난 뒤', who: '연사 · 연사 언어', when: '1차 마감 다음 날', cc: () => CONFIG.cc.speaker, speaker: true,
+  { id: 'late', name: '발표자료 마감 지난 뒤', who: '연사 · 연사 언어', when: '회신 기한 다음 평일(2. 23.)', cc: () => CONFIG.cc.speaker, speaker: true,
     subj: l => l === 'ko' ? `[GEEF ${CONFIG.year}] ${sesLabel()} 발표자료 제출 관련 안내` : `[GEEF ${CONFIG.year}] Presentation Slides – ${sesLabel()}`,
     body: (l, p) => l === 'ko'
-      ? `${norm(p.salKo) ? esc(norm(p.salKo)) : fill('성함 직함님')}께,\n\n안녕하십니까. GEEF ${CONFIG.year} ${esc(sesLabel())} 세션 담당 인턴 ${norm(ME.ko) ? esc(norm(ME.ko)) : fill('이름')}입니다.\n\n세션 가이드에 안내드린 발표자료 1차 제출일(${CONFIG.slides.first.ko})이 지나 연락드립니다. 준비에 시간이 더 필요하시면 보내 주실 수 있는 날짜를 알려 주십시오. 통역 준비에 쓰이므로 최종 제출일(${CONFIG.slides.final.ko}) 전에는 받을 수 있으면 좋겠습니다.\n\n발표자료 없이 진행하실 예정이면 회신으로 알려 주시면 감사하겠습니다.\n\n감사합니다.\n\n${meSig('ko')}`
-      : `Dear ${norm(p.salEn) ? esc(norm(p.salEn)) : fill('Title Surname')},\n\nI hope you are well. I am writing because the initial deadline for presentation slides (${CONFIG.slides.first.en}) in your session guidelines has passed. If you need more time, could you let me know when you expect to send them? As the slides are used to prepare the interpretation, it would be very helpful to receive them before the final deadline (${CONFIG.slides.final.en}).\n\nIf you plan to speak without slides, please let me know by reply.\n\nThank you very much.\n\n${meSig('en')}` },
+      ? `${norm(p.salKo) ? esc(norm(p.salKo)) : fill('성함 직함님')}께,\n\n안녕하십니까. GEEF ${CONFIG.year} ${esc(sesLabel())} 세션 담당 인턴 ${norm(ME.ko) ? esc(norm(ME.ko)) : fill('이름')}입니다.\n\n세션 가이드에 안내드린 발표자료 제출일(${CONFIG.slides.final.ko})이 지나 연락드립니다. 발표자료는 통역 준비에 쓰입니다. 준비에 시간이 더 필요하시면 보내 주실 수 있는 날짜를 알려 주십시오.\n\n발표자료 없이 진행하실 예정이면 회신으로 알려 주시면 감사하겠습니다.\n\n감사합니다.\n\n${meSig('ko')}`
+      : `Dear ${norm(p.salEn) ? esc(norm(p.salEn)) : fill('Title Surname')},\n\nI hope you are well. I am writing because the deadline for presentation slides (${CONFIG.slides.final.en}) in your session guidelines has passed. The slides are used to prepare the interpretation. If you need more time, could you let me know when you expect to send them?\n\nIf you plan to speak without slides, please let me know by reply.\n\nThank you very much.\n\n${meSig('en')}` },
   { id: 'guide', name: '세션 가이드 보내기', who: '연사 · 연사 언어', when: '행사 3주 전 (2. 19.)', cc: () => CONFIG.cc.guide, speaker: true,
     subj: l => l === 'ko' ? `[GEEF ${CONFIG.year}] 연사 세션 가이드 송부` : `[GEEF ${CONFIG.year}] Guidelines for Session Participation`,
     body: (l, p) => {
       const slides = S.format !== 'discussion' && p !== S.mod;
       return l === 'ko'
-        ? `${norm(p.salKo) ? esc(norm(p.salKo)) : fill('성함 직함님')}께,\n\n안녕하십니까. GEEF ${CONFIG.year} ${esc(sesLabel())} 세션 담당 인턴 ${norm(ME.ko) ? esc(norm(ME.ko)) : fill('이름')}입니다.\n\n행사가 다가와 세션 일시, 진행 방식, 현장 안내를 담은 세션 가이드를 첨부해 드립니다.${slides ? `\n\n발표자료를 사용하실 경우 1차 ${CONFIG.slides.first.ko}, 최종 ${CONFIG.slides.final.ko}까지 보내 주십시오. 발표자료 없이 진행하실 경우에도 회신으로 알려 주시면 감사하겠습니다.` : ''}\n\n참석 방식(현장·온라인)이나 진행 순서에 바뀐 점이 있으면 알려 주십시오.\n\n감사합니다.\n\n${meSig('ko')}`
-        : `Dear ${norm(p.salEn) ? esc(norm(p.salEn)) : fill('Title Surname')},\n\nI hope you are well. As GEEF ${CONFIG.year} approaches, please find attached the guidelines for your session, including the date and time, session flow, and on-site information.${slides ? `\n\nIf you plan to use presentation slides, please send them by ${CONFIG.slides.first.en} (initial) and ${CONFIG.slides.final.en} (final). If you will speak without slides, it would be helpful if you could let us know.` : ''}\n\nPlease let me know if there are any changes to how you will join the session (on-site or online) or to the session flow.\n\n${meSig('en')}`;
+        ? `${norm(p.salKo) ? esc(norm(p.salKo)) : fill('성함 직함님')}께,\n\n안녕하십니까. GEEF ${CONFIG.year} ${esc(sesLabel())} 세션 담당 인턴 ${norm(ME.ko) ? esc(norm(ME.ko)) : fill('이름')}입니다.\n\n행사가 다가와 세션 일시, 진행 방식, 현장 안내를 담은 세션 가이드를 첨부해 드립니다.${slides ? `\n\n발표자료를 사용하실 경우 ${CONFIG.slides.final.ko}까지 보내 주십시오. 발표자료 없이 진행하실 경우에도 회신으로 알려 주시면 감사하겠습니다.` : ''}\n\n참석 방식(현장·온라인)이나 진행 순서에 바뀐 점이 있으면 알려 주십시오.\n\n감사합니다.\n\n${meSig('ko')}`
+        : `Dear ${norm(p.salEn) ? esc(norm(p.salEn)) : fill('Title Surname')},\n\nI hope you are well. As GEEF ${CONFIG.year} approaches, please find attached the guidelines for your session, including the date and time, session flow, and on-site information.${slides ? `\n\nIf you plan to use presentation slides, please send them by ${CONFIG.slides.final.en}. If you will speak without slides, it would be helpful if you could let us know.` : ''}\n\nPlease let me know if there are any changes to how you will join the session (on-site or online) or to the session flow.\n\n${meSig('en')}`;
     } },
 ];
 function renderMailSide() {
