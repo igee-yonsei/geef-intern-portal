@@ -223,6 +223,17 @@ aside .nv button.soon{color:var(--faint)}
 .doc h2{font-size:19px;margin:0 0 4px}.doc .upd{color:var(--faint);font-size:13px;margin:0 0 8px}.doc ol{padding-left:20px;margin:4px 0}.doc li{margin:3px 0}.doc p{margin:6px 0}.revt .ra .btn{margin-bottom:6px}
 tr.formrow>td{background:#f7f8fa;padding:0}@media(max-width:640px){.stack tr.formrow td{padding-inline-start:0!important}.stack tr.formrow td::before{display:none}.spkt td.ctr{text-align:start}}tr.formrow .panel{margin:0;border:0}
 details summary{cursor:pointer;color:var(--mut,#4b5563)}
+/* 일정 달력 */
+.calg{display:grid;grid-template-columns:.6fr repeat(5,1fr) .6fr;border-left:1px solid var(--line);margin-top:12px}
+.cw{grid-column:1/-1;display:grid;grid-template-columns:.6fr repeat(5,1fr) .6fr;background:var(--yb);color:#fff;font-size:13px;font-weight:600;text-align:center}.cw span{padding:5px 0}
+.cd{min-height:92px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px 6px}.cd.off,.cd.out{background:var(--soft)}.cd.now{box-shadow:inset 0 0 0 2px var(--yb)}
+.dn{display:flex;gap:2px 6px;align-items:baseline;font-size:12px;flex-wrap:wrap}.dn b{font-size:13.5px}.dw{display:none}.tdy{color:var(--yb);font-weight:700}
+.ci{font-size:12.5px;line-height:1.4;padding:4px 6px;margin-top:4px;border-left:3px solid var(--line2);background:#eef1f6;word-break:keep-all;overflow-wrap:anywhere}
+.ci i{font-style:normal;font-weight:700;margin-right:4px}.ci.du{border-color:var(--red);background:#fbeceb}.ci.du i{color:var(--red)}.ci.rp{border-color:#1d4f9e;background:#e7eefa}.ci.rp i{color:#1d4f9e}.ci.ev{border-color:var(--grn);background:#e6f3ec;font-weight:600}
+.ci.done{opacity:.6}.ci.late{outline:1px solid var(--red)}
+.ci button{background:#fff;border:1px solid var(--line2);border-radius:3px;padding:1px 7px;margin:4px 4px 0 0;font-size:12px;min-height:26px;color:var(--link)}.ci button.ok{color:var(--grn)}
+.lgd{display:inline-block;width:10px;height:10px;margin:0 5px 0 10px;background:var(--line2)}.lgd:first-child{margin-left:0}.lgd.du{background:var(--red)}.lgd.rp{background:#1d4f9e}.lgd.ev{background:var(--grn)}
+@media(max-width:760px){.calg{display:block;border-left:0}.cw,.cd.emp,.cd.out{display:none}.cd{min-height:0;border-right:0;padding:10px 4px}.cd.off{background:none}.dw{display:inline}.dn b{font-size:15px}.ci{font-size:14px;padding:7px 10px}.ci button{min-height:36px;padding:3px 12px;font-size:14px}}
 .chgtype label{display:inline-flex;align-items:center;gap:6px;font-size:14px;margin:0;font-weight:400;min-height:32px}
 </style>
 <div id="toast" class="toast" hidden></div>
@@ -243,19 +254,26 @@ const CONFIG = {
   org: '연세대학교 글로벌사회공헌원', contact: '문의 igee@yonsei.ac.kr · 02-2123-4423',
   keyDates: [['오리엔테이션', '1. 14.(목)'], ['합동 리허설', '3. 10.(수)', '시간 추후 안내'], ['포럼', '3. 11.–12.'], ['활동 종료', '3. 31.(수)']],
 };
+// 「일정」 달력: 단계별 마감·회신 기한은 진행 관리 시트 「마감 일정」에서 자동으로 옴. 아래는 단계에 없는 날만 적음
+const CAL = {
+  months: ['2027-01', '2027-02', '2027-03'],
+  events: { '2027-01-14': '오리엔테이션', '2027-03-10': '합동 리허설', '2027-03-11': 'GEEF 2027 1일차', '2027-03-12': 'GEEF 2027 2일차', '2027-03-31': '활동 종료' },
+  tasks: { '2027-01-18': '기획 교수님 미팅 시간 회신', '2027-01-21': '기획 교수님 미팅 마치기', '2027-02-03': '설 연휴 전 한 번 더 안내', '2027-02-16': '세션 가이드 검토 요청', '2027-03-09': '행사 전 안내 이메일', '2027-03-10': '행사 전 안내 이메일', '2027-03-16': '연사 참석 결과 정리', '2027-03-19': '감사 서한 발송' },
+  holidays: { '2027-02-06': '설 연휴', '2027-02-07': '설날', '2027-02-08': '설 연휴', '2027-02-09': '대체공휴일', '2027-03-01': '삼일절' },
+};
 const SOON = {}; // 준비 중인 메뉴(있으면 { 키: '이름' })
 
 const DESC = {
-  '첫 인사': '기획 교수님께 첫 인사 메일 발송(오리엔테이션 안내에 따라 검토 없이 발송)', '세션명': '세션명 가안을 기획 교수님께 확인', 'CN': 'Concept Note 작성 및 기획 교수님 검토',
+  '첫 인사': '기획 교수님께 첫 인사 메일 발송, 세션명·연사 명단 확인과 미팅 요청(오리엔테이션 안내에 따라 검토 없이 발송)', '세션명': '세션명 가안을 기획 교수님께 확인', 'CN': 'Concept Note 작성 및 기획 교수님 검토',
   '연사 정보': '연사 정보 폼으로 직함·표기·동의 수합', '표기 최종 확인': '세션명과 연사 성명·직함·소속(국문·영문) 최종 확인. 인쇄물·홈페이지 기준',
-  '명찰': '명찰에 들어갈 정보 확인', '홈페이지 입력': '연사 소개·사진·Concept Note를 홈페이지에 입력', '세션 가이드': '연사별 세션 가이드 발송', '발표자료': '발표자료 최종본 수합',
-  'Report 원고': 'GEEF 2027 Report 세션 원고 제출', 'Proceedings 원고': 'igee Proceedings 원고 제출',
+  '명찰': '명찰에 들어갈 정보 확인', '홈페이지 입력': '홈페이지에 올라간 연사 소개·사진·Concept Note 확인(입력은 행정팀이 자료가 모이는 대로 진행)', '세션 가이드': '연사별 세션 가이드 발송', '발표자료': '발표자료 최종본 수합',
+  'Report 원고': 'GEEF 2027 Report 세션 초안 제출', 'Proceedings 원고': 'igee Proceedings 초안 제출',
 };
 // 화면에 보이는 단계 이름(시트·서버의 단계 값은 그대로 둠)
 const STAGE_LABEL = {
   '첫 인사': '첫 인사 메일', '세션명': '세션명 확인', 'CN': 'Concept Note', '연사 정보': '연사 정보 수합', '표기 최종 확인': '표기 최종 확인',
-  '명찰': '명찰 정보 확인', '홈페이지 입력': '홈페이지 정보 입력', '세션 가이드': '세션 가이드 발송', '발표자료': '발표자료 수합',
-  'Report 원고': 'Report 원고 제출', 'Proceedings 원고': 'Proceedings 원고 제출',
+  '명찰': '명찰 정보 확인', '홈페이지 입력': '홈페이지 정보 확인', '세션 가이드': '세션 가이드 발송', '발표자료': '발표자료 수합',
+  'Report 원고': 'Report 초안 제출', 'Proceedings 원고': 'Proceedings 초안 제출',
 };
 const SL = g => STAGE_LABEL[g] || g;
 // 일정 변경 유형: 저장 값(쉼·추가)은 그대로, 화면에는 활동 취소·활동 추가
@@ -766,11 +784,44 @@ V.lib = () => {
    ${list.length ? `<div class="lib"><div class="toc">${list.map(t => `<button data-act="lib" data-f="${esc(t)}" aria-current="${t === st.libSel}">${esc(t)}</button>`).join('')}</div><div class="doc">${d ? md(d.c) : formsHtml()}</div></div>` : '<p class="mut">불러오는 중입니다…</p>'}`;
 };
 
+// ───────── 일정(달력) ─────────
+function calItems() { // { 날짜: [{ c: 종류, t: 내용, ids: [{ id, g, done }] }] }
+  const out = {}, put = (d, x) => { if (d) (out[d] = out[d] || []).push(x); };
+  Object.entries(CAL.events).forEach(([d, t]) => put(d, { c: 'ev', t }));
+  STAGES().forEach(g => {
+    const raw = st.home?.dates?.[g] || {}, list = mine().filter(s => s.st[g] !== '해당 없음');
+    if (mine().length && !list.length) return;
+    const ids = list.map(s => ({ id: s.id, g, done: s.st[g] === '완료' }));
+    put(raw.reply, { c: 'rp', t: SL(g), ids });
+    put(raw.due, { c: 'du', t: SL(g), ids });
+  });
+  Object.entries(CAL.tasks).forEach(([d, t]) => put(d, { c: 'tk', t }));
+  return out;
+}
+V.cal = () => {
+  const T = TODAY(), now = iso(T), items = calItems(), ms = CAL.months;
+  const m = st.calM || (ms.includes(now.slice(0, 7)) ? now.slice(0, 7) : now < ms[0] ? ms[0] : ms[ms.length - 1]);
+  const [y, mo] = m.split('-').map(Number), first = new Date(y, mo - 1, 1), last = new Date(y, mo, 0);
+  const cur = new Date(y, mo - 1, 1 - first.getDay()), end = new Date(y, mo - 1, last.getDate() + 6 - last.getDay());
+  let cells = '';
+  for (; cur <= end; cur.setDate(cur.getDate() + 1)) {
+    const d = iso(cur), out = cur.getMonth() !== mo - 1, hol = CAL.holidays[d], list = out ? [] : items[d] || [];
+    cells += `<div class="cd${out ? ' out' : ''}${hol || cur.getDay() % 6 === 0 ? ' off' : ''}${d === now ? ' now' : ''}${list.length ? '' : ' emp'}">${out ? '' : `<div class="dn"><b class="${hol || !cur.getDay() ? 't-red' : ''}">${cur.getDate()}</b><span class="dw">(${WD[cur.getDay()]})</span>${d === now ? '<span class="tdy">오늘</span>' : ''}${hol ? `<span class="t-red">${esc(hol)}</span>` : ''}</div>`}
+     ${list.map(x => { const done = x.ids?.length && x.ids.every(i => i.done), late = x.c === 'du' && !done && x.ids?.length && cur < T;
+      return `<div class="ci ${x.c}${done ? ' done' : ''}${late ? ' late' : ''}">${x.c === 'du' ? '<i>마감</i>' : x.c === 'rp' ? '<i>회신</i>' : ''}${esc(x.t)}${x.ids?.length ? `<div>${x.ids.map(i => `<button data-act="go" data-go="${esc(['open', i.id, i.g].join('|'))}" class="${i.done ? 'ok' : ''}" aria-label="${esc(i.id)} ${esc(x.t)} 열기${i.done ? ', 완료' : ''}">${esc(i.id)}${i.done ? ' ✓' : ''}</button>`).join('')}</div>` : ''}</div>`; }).join('')}</div>`;
+  }
+  return `<h1>일정</h1><div class="meta">담당 세션의 마감과 회신 기한을 달력으로 봅니다. 세션 번호를 누르면 해당 단계가 열립니다.</div>
+   <div class="sec"><div class="sech"><h2>${y}년 ${mo}월</h2><span class="r">${ms.map(k => `<button class="btn${k === m ? ' pri' : ''}" data-act="calM" data-v="${k}" aria-pressed="${k === m}">${+k.slice(5)}월</button>`).join('')}</span></div>
+   <div class="calg"><div class="cw">${[...WD].map(w => `<span>${w}</span>`).join('')}</div>${cells}</div>
+   <p class="note"><span class="lgd du"></span>마감: 인턴이 단계를 완료할 날 <span class="lgd rp"></span>회신: 교수님·연사에게 안내한 회신 기한 <span class="lgd tk"></span>할 일 <span class="lgd ev"></span>행사</p>
+   ${mine().length ? '' : '<p class="note">아직 배정된 세션이 없어 전체 일정만 보입니다.</p>'}</div>`;
+};
+
 V.soon = () => `<h1>${esc(SOON[st.tab])}</h1><p class="mut">준비 중인 메뉴입니다.</p>`;
 
 function side() {
-  const u = st.user, tabs = [['sess', '내 세션'], ['act', '활동 기록'], ['help', '작업 도우미'], ['rev', '산출물 검토'], ['lib', '자료실'], ...Object.entries(SOON)];
-  if (u.lead) tabs.splice(1, 0, ['grp', '그룹 진행 현황']);
+  const u = st.user, tabs = [['sess', '내 세션'], ['cal', '일정'], ['act', '활동 기록'], ['help', '작업 도우미'], ['rev', '산출물 검토'], ['lib', '자료실'], ...Object.entries(SOON)];
+  if (u.lead) tabs.splice(2, 0, ['grp', '그룹 진행 현황']);
   const cur = st.tab === 'session' ? 'sess' : st.tab, T = TODAY();
   document.getElementById('side').innerHTML = `<div class="nv">${tabs.map(([k, t]) => `<button data-act="tab" data-v="${k}" ${cur === k ? 'aria-current="page"' : ''}${SOON[k] ? ' class="soon" title="준비 중"' : ''}>${t}</button>`).join('')}</div>
    ${mine().length ? `<h6>담당 세션</h6><div class="ss">${mine().map(s => { const n = nextDue(s); return `<button data-act="open" data-sid="${esc(s.id)}" aria-current="${st.tab === 'session' && st.sel === s.id}"><b>${esc(s.id)}</b><span class="${n && n.dt < T ? 'late' : ''}">${n ? fmt(n.dt) : ''}</span></button>`; }).join('')}</div>` : ''}`;
@@ -956,6 +1007,7 @@ document.addEventListener('click', e => {
     endSession('로그아웃되었습니다.'); return;
   }
   if (a === 'tab') { goTab(b.dataset.v); return; }
+  if (a === 'calM') { st.calM = b.dataset.v; render(); return; }
   if (a === 'open') { goTab('session', { sel: b.dataset.sid }); return; }
   if (a === 'go') {
     const [t, id, g] = b.dataset.go.split('|');
