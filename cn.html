@@ -184,6 +184,11 @@ header a.back:hover{background:rgba(255,255,255,.12)}
 <!-- ② Concept Note -->
 <div class="mod" id="m-cn">
 <section class="card">
+  <h2>우수 예시 (GEEF 2026)</h2>
+  <p style="margin:6px 0;line-height:1.8"><a href="https://drive.google.com/file/d/19rCRkjE4wnA6wyIfv-EXS150ipaSsjoF/view" target="_blank" rel="noopener" style="color:var(--navy2);font-weight:600">Burden of Disease in Africa</a><br><a href="https://drive.google.com/file/d/1GWENr5CywnpFV5NwBAGZK0Iyb6R9uUNG/view" target="_blank" rel="noopener" style="color:var(--navy2);font-weight:600">Trash Talk: Global Waste Trade</a></p>
+  <p class="note2" style="margin-top:4px">새 창에서 열립니다. 구성과 분량을 참고해 주세요. 일시와 이름 표기는 포털의 세션 정보를 따릅니다.</p>
+</section>
+<section class="card">
   <h2>1·4. Forum Outline · 연사</h2>
   <p class="guide">세션명·시간·연사는 「① 세션·연사」에서 가져옵니다. 아래 자동 칸은 행정팀이 정한 값입니다.</p>
   <div class="fixed" id="fixedBox"></div>
@@ -197,17 +202,11 @@ header a.back:hover{background:rgba(255,255,255,.12)}
   <textarea data-p="bg.1"></textarea><div class="cnt" data-c="bg.1"></div>
   <label class="f">③ 이 세션에서 하려는 것 <small>「Therefore, in this session, …」으로 마무리</small></label>
   <textarea data-p="bg.2"></textarea><div class="cnt" data-c="bg.2"></div>
-  <details class="ex"><summary>우수 예시 보기 (GEEF 2026)</summary><div>① The Global Burden of Disease (GBD) study, which is led by the Institute for Health Metrics and Evaluation (IHME), the University of Washington in Seattle, provides a comprehensive picture of mortality and disability across countries, time, age, and sex. …
-
-② The burden of disease in Africa holds significant importance because it affects the continent's overall development, economic growth, and well-being. … Reducing the disease burden is crucial for the region's overall development and progress toward achieving the Sustainable Development Goals (SDGs).
-
-③ Therefore, in this GBD session, we will seek efforts from various angles to reduce the burden of Sub-Saharan Africa by global experts from IHME, Yonsei University and Africa CDC.</div></details>
 </section>
 <section class="card">
   <h2>3. Session Objectives</h2>
   <p class="guide">한두 문장. 무엇을 다루고, 무엇을 얻으려는지.</p>
   <textarea data-p="obj" style="min-height:70px"></textarea><div class="cnt" data-c="obj"></div>
-  <details class="ex"><summary>우수 예시 보기</summary><div>In this GBD session, we will look into the burden of cancer and maternal mortality in Sub-Saharan Africa and find solutions through a multi-faceted approach from various experts to reduce it.</div></details>
 </section>
 <section class="card">
   <h2>5. Session Format and Flow</h2>
@@ -215,13 +214,12 @@ header a.back:hover{background:rgba(255,255,255,.12)}
   <div id="flowList"></div>
   <button class="btn" id="addFlow">＋ 순서 추가</button>
   <div id="flowTotal"></div>
+  <p class="note2">세션 시간은 기본 60분입니다. 조정이 필요하면 먼저 행정팀(igee@yonsei.ac.kr)에 연락해 주세요.</p>
 </section>
 <section class="card">
   <h2>6. Potential Outcomes and Future Directions</h2>
   <p class="guide">세션이 끝난 뒤 누가 무엇을 하면 좋을지 대상별로 하나씩, 모두 3개. 대상은 바꿔도 됩니다.</p>
   <div id="ocList"></div>
-  <details class="ex"><summary>우수 예시 보기</summary><div>1. Universities
-Universities are vital in the fight to reduce the disease burden in Sub-Saharan Africa. By conducting relevant research, educating future healthcare professionals, providing community outreach, and developing innovative solutions, universities can have a transformative impact on public health in the region.</div></details>
 </section>
 <div class="row" style="gap:10px"><button class="btn pri" id="bDocx">Concept Note Word로 내려받기</button></div>
 </div>
@@ -511,7 +509,7 @@ function cnPreview() {
     <h3>3. Session Objectives:</h3><div class="box"><p>${ph(S.obj, 'Objectives')}</p></div>
     <h3>4. Moderator (n=1) &amp; Panelist (n=3~4) Name &amp; Affiliation:</h3>
     <div class="box"><b>Moderator:</b> ${spkDetail(m)}${used.length ? `<b>Panelists:</b><ol>${used.map(s => `<li>${spkDetail(s)}</li>`).join('')}</ol>` : ''}</div>
-    <h3>5. Session Format and Flow (${CONFIG.minutes} minutes):</h3><div class="box"><ul>${flow}</ul></div>
+    <h3>5. Session Format and Flow (${flowSum()} minutes):</h3><div class="box"><ul>${flow}</ul></div>
     <h3>6. Potential Outcomes and Future Directions (Including 3 Action Items):</h3>
     <div class="box"><p>${esc(CONFIG.ocIntro)}</p>${S.oc.map((o, i) => `<p><b>${i + 1}. ${ph(o.to, 'Target')}</b><br>${ph(o.text, 'Action')}</p>`).join('')}</div></div>`;
 }
@@ -719,7 +717,7 @@ function checks() {
     if (norm(s.name) && norm(s.name) === norm(s.name).toLowerCase()) Wn(`${b}.name`, `${nm} 이름이 모두 소문자입니다. 대문자 표기를 확인하세요.`, 'info');
   });
   const tops = S.flow.filter(f => norm(f.label)), total = tops.reduce((a, f) => a + (Number(f.min) || 0), 0);
-  if (total !== CONFIG.minutes) E(S.flow.length ? 'flow.0.min' : 'title', `순서 시간 합계가 ${total}분입니다. ${CONFIG.minutes}분이 되게 맞춰 주세요.`, 'cn');
+  if (total !== CONFIG.minutes) E(S.flow.length ? 'flow.0.min' : 'title', `순서 시간 합계가 ${total}분입니다. ${CONFIG.minutes}분에 맞춰 주세요. 행정팀과 시간을 조정한 세션이면 그대로 두어도 됩니다.`, 'cn');
   S.flow.forEach((f, i) => {
     if (norm(f.label) && (f.min === '' || f.min == null)) E(`flow.${i}.min`, `「${norm(f.label)}」 시간이 비어 있습니다.`, 'cn');
     const subs = f.subs.filter(s => norm(s.title));
@@ -763,6 +761,7 @@ function renderManual() {
 
 /* ═════════ 그리기·저장 ═════════ */
 function counts() { document.querySelectorAll('[data-c]').forEach(el => { el.textContent = words(getP(S, el.dataset.c)) + ' words'; }); }
+const flowSum = () => S.flow.filter(f => norm(f.label)).reduce((a, f) => a + (Number(f.min) || 0), 0) || CONFIG.minutes; // 문서 5번 제목의 시간
 function flowTotal() { const t = S.flow.filter(f => norm(f.label)).reduce((a, f) => a + (Number(f.min) || 0), 0); $('#flowTotal').innerHTML = `<span class="total ${t === CONFIG.minutes ? 'ok' : 'bad'}">합계 ${t}분 / ${CONFIG.minutes}분</span>`; }
 function update() {
   renderFixed(); counts(); flowTotal(); renderChecks();
@@ -958,7 +957,7 @@ function buildDoc() {
     return para('flowTop', [{ t: `${norm(f.label)} (${Number(f.min) || 0} minutes)`, b: true }, { t: norm(f.desc) ? ': ' + norm(f.desc) : (subs.length ? ':' : '') }]) +
       subs.map(s => para('flowSub', [{ t: `- ${norm(s.title)} (${Number(s.min) || 0} min)` }])).join(''); }).join('') || para('flowTop', [{ t: ' ' }]);
   R.OC = para('ocIntro', [{ t: CONFIG.ocIntro }]) + S.oc.map((o, i) => para('ocBlank', [{ t: '' }]) + para('ocLabel', [{ t: `${i + 1}. ${norm(o.to)}`, b: true }]) + para('ocText', [{ t: norm(o.text) }])).join('');
-  let x = TPL.doc.replace('<w:t xml:space="preserve">Concept Note: </w:t>', '<w:t xml:space="preserve">Concept Note: ' + xe(norm(S.title)) + '</w:t>'); Object.keys(R).forEach(k => { x = x.replace(`<w:p><w:r><w:t>@@${k}@@</w:t></w:r></w:p>`, R[k]); }); return x;
+  let x = TPL.doc.replace('Session Format and Flow (60 minutes):', `Session Format and Flow (${flowSum()} minutes):`).replace('<w:t xml:space="preserve">Concept Note: </w:t>', '<w:t xml:space="preserve">Concept Note: ' + xe(norm(S.title)) + '</w:t>'); Object.keys(R).forEach(k => { x = x.replace(`<w:p><w:r><w:t>@@${k}@@</w:t></w:r></w:p>`, R[k]); }); return x;
 }
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 function crc32(u) { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
